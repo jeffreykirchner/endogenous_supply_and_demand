@@ -197,6 +197,7 @@ class Session(models.Model):
             v['cool_down'] = 0
             v['interaction'] = 0
             v['earnings'] = 0
+            v["inventory"] = []
             v['parameter_set_player_id'] = i['parameter_set_player__id']
             v['id'] = i['id']
             
@@ -205,27 +206,37 @@ class Session(models.Model):
 
         #suppliers
         self.world_state["session_suppliers"] = {}
+        self.world_state["session_suppliers_order"] = []
 
         for i in self.parameter_set.parameter_set_suppliers.all():
             v = {}
             v["parameter_set_supplier_id"] = i.id
             v["status"] = "closed"
             v["current_working_player"] = None
+            v["time_remaining"] = 0
 
             self.world_state["session_suppliers"][str(i.id)] = v
+            self.world_state["session_suppliers_order"].append(i.id)
 
         #consumers
         self.world_state["session_consumers"] = {}
+        self.world_state["session_consumers_order"] = []
+
         for i in self.parameter_set.parameter_set_consumers.all():
             v={}
             v["parameter_set_consumer_id"] = i.id
             v["inventory"] = 0
             v["current_working_player"] = None
+            v["time_remaining"] = 0
+            
 
             self.world_state["session_consumers"][str(i.id)] = v
+            self.world_state["session_consumers_order"].append(i.id)
 
         #goods
         self.world_state["session_goods"] = {}
+        self.world_state["session_goods_order"] = []
+
         for i in self.parameter_set.parameter_set_suppliers.all():
             v={}
             v["parameter_set_supplier_id"] = i.id
@@ -234,7 +245,8 @@ class Session(models.Model):
             v["crossed_transfer_zone"] = False
             v["parameter_set_consumer_id"] = None
 
-            self.world_state["session_goods"][str(i['id'])] = v
+            self.world_state["session_goods"][str(i.id)] = v
+            self.world_state["session_goods_order"].append(i.id)
         
         self.save()
 

@@ -48,7 +48,7 @@ setup_pixi_subjects: function setup_pixi_subjects(){
         token_graphic.scale.set(0.3);
         token_graphic.alpha = 0.7;
 
-        let inventory_label = new PIXI.Text({text:subject.inventory[current_period_id], 
+        let inventory_label = new PIXI.Text({text:"0", //subject.inventory[current_period_id]
                                              style:text_style});
         inventory_label.anchor.set(0, 0.5);
 

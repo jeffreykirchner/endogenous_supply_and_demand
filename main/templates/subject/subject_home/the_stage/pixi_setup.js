@@ -31,6 +31,7 @@ setup_pixi: function setup_pixi(){
         app.setup_pixi_subjects();
         app.setup_pixi_wall();
         app.setup_pixi_barrier();
+        app.setup_pixi_suppliers();
         
         if(app.pixi_mode!="subject")
         {
