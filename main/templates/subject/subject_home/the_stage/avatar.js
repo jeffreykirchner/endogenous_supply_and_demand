@@ -605,21 +605,36 @@ take_target_location_update: function take_target_location_update(message_data)
 /**
  * update tractor beam between two players
  */
-setup_tractor_beam: function setup_tractor_beam(source_id, target_id)
+setup_tractor_beam: function setup_tractor_beam(source_id, target)
 {
+    if(!target) return;
+
     let source_player = app.session.world_state.session_players[source_id];
-    let target_player = app.session.world_state.session_players[target_id];
-
     let parameter_set_player = app.session.parameter_set.parameter_set_players[source_player.parameter_set_player_id];
+    
+    let targetX = null;
+    let targetY = null;
 
-    let dY = source_player.current_location.y - target_player.current_location.y;
-    let dX = source_player.current_location.x - target_player.current_location.x;
+    if(target.type == "player")
+    {
+        let target_player = app.session.world_state.session_players[target.id.toString()];
+        targetX = target_player.current_location.x;
+        targetY = target_player.current_location.y;
+    }
+    else if(target.type == "supplier")
+    {
+        let target_supplier = app.session.world_state.session_suppliers[target.id.toString()];
+        let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[target.id.toString()];
+        targetX = parameter_set_supplier.x;
+        targetY = parameter_set_supplier.y;
+    }
 
     let myX = source_player.current_location.x;
     let myY = source_player.current_location.y;
-    let targetX = target_player.current_location.x;
-    let targetY = target_player.current_location.y;
     
+    let dY = myY - targetY;
+    let dX = myX - targetX;
+
     let tempAngle = Math.atan2(dY, dX);
     let tempSlope = (myY - targetY) / (myX - targetX);
 
@@ -803,7 +818,7 @@ move_player: function move_player(delta)
     {
         let player = app.session.world_state.session_players[i];
 
-        if(player.tractor_beam_target)
+        if(player.tractor_beam_target != null)
         {
             app.setup_tractor_beam(i, player.tractor_beam_target);
         }

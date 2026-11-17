@@ -40,6 +40,7 @@ class ParameterSet(models.Model):
     prolific_completion_link = models.CharField(max_length = 1000, default = '', verbose_name = 'Forward to Prolific after sesison', blank=True, null=True) #at the completion of the study forward subjects to link
 
     token_cents_value = models.DecimalField(verbose_name='Token Cents Value', decimal_places=2, max_digits=6, default=1.0) #value of each token in cents
+    starting_cash = models.IntegerField(default=100)
 
     world_width = models.IntegerField(verbose_name='Width of world in pixels', default=10000)                 #world width in pixels
     world_height = models.IntegerField(verbose_name='Height of world in pixels', default=10000)               #world height in pixels
@@ -123,6 +124,7 @@ class ParameterSet(models.Model):
             self.prolific_completion_link = new_ps.get("prolific_completion_link", None)
 
             self.token_cents_value = new_ps.get("token_cents_value", 1.0)
+            self.starting_cash = new_ps.get("starting_cash", 100)
 
             self.world_width = new_ps.get("world_width", 1000)
             self.world_height = new_ps.get("world_height", 1000)
@@ -305,6 +307,7 @@ class ParameterSet(models.Model):
         self.json_for_session["prolific_completion_link"] = self.prolific_completion_link
 
         self.json_for_session["token_cents_value"] = self.token_cents_value
+        self.json_for_session["starting_cash"] = self.starting_cash
         
         self.json_for_session["world_width"] = self.world_width
         self.json_for_session["world_height"] = self.world_height

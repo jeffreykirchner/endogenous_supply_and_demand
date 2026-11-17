@@ -58,7 +58,7 @@ subject_pointer_click: function subject_pointer_click(event)
         let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
         let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
 
-        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 200)
+        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 175)
         {            
             app.add_text_emitters("Invalid movement location.", 
                             local_pos.x, 
@@ -133,6 +133,7 @@ subject_pointer_right_click: function subject_pointer_right_click(event)
         return;
     }
     
+    //check if click is on another player
     for(let i in app.session.world_state.session_players)
     {
         let obj = app.session.world_state.session_players[i];
@@ -156,6 +157,21 @@ subject_pointer_right_click: function subject_pointer_right_click(event)
             }
 
             app.subject_avatar_click(i);              
+            break;
+        }
+    }
+
+    //check if click is on a supplier
+    for(const i in app.session.world_state.session_suppliers_order)
+    {
+        let session_supplier_id = app.session.world_state.session_suppliers_order[i];
+        let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
+        let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
+
+        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 100 &&
+            app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_player.current_location) <= app.session.parameter_set.interaction_range+125)
+        {
+            app.send_supplier_open(session_supplier_id);              
             break;
         }
     }

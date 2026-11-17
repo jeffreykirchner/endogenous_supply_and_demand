@@ -196,7 +196,7 @@ class Session(models.Model):
             v['frozen'] = False
             v['cool_down'] = 0
             v['interaction'] = 0
-            v['earnings'] = 0
+            v['earnings'] = self.parameter_set.starting_cash
             v["inventory"] = []
             v['parameter_set_player_id'] = i['parameter_set_player__id']
             v['id'] = i['id']
@@ -229,7 +229,6 @@ class Session(models.Model):
             v["current_working_player"] = None
             v["time_remaining"] = 0
             
-
             self.world_state["session_consumers"][str(i.id)] = v
             self.world_state["session_consumers_order"].append(i.id)
 

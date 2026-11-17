@@ -210,6 +210,9 @@ let app = Vue.createApp({
                 case "update_show_help_doc":
                     app.take_update_show_help_doc(message_data);
                     break;
+                case "update_supplier_open":
+                    app.take_update_supplier_open(message_data);
+                    break;
             }
 
             app.first_load_done = true;

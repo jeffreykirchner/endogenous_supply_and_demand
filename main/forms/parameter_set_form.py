@@ -70,6 +70,10 @@ class ParameterSetForm(forms.ModelForm):
     prolific_completion_link =  forms.CharField(label='After Session, Forward Subjects to URL',
                                                 required=False,
                                                 widget=forms.TextInput(attrs={"v-model":"parameter_set.prolific_completion_link",}))
+
+    starting_cash = forms.IntegerField(label='Starting Cash (¢)',
+                                       widget=forms.NumberInput(attrs={"v-model":"parameter_set.starting_cash",
+                                                                       "step":"1"}))
     
     reconnection_limit = forms.IntegerField(label='Re-connection Limit',
                                             min_value=1,
@@ -163,7 +167,7 @@ class ParameterSetForm(forms.ModelForm):
         fields =['period_count', 'period_length', 'break_frequency', 'break_length', 'interaction_length', 'cool_down_length',
                  'chat_gpt_mode', 'enable_chat', 'show_instructions', 'instruction_read_aloud_mode',
                  'survey_required', 'survey_link', 'prolific_mode', 'prolific_completion_link', 'reconnection_limit',
-                 'token_cents_value', 'interaction_range',
+                 'token_cents_value', 'starting_cash', 'interaction_range',
                  'avatar_scale', 'avatar_bound_box_percent', 'avatar_move_speed', 'avatar_animation_speed',
                  'world_width', 'world_height', 'max_travel_distance', 'test_mode']
 

@@ -630,6 +630,83 @@ class SubjectUpdatesMixin():
 
         await self.send_message(message_to_self=event_data, message_to_group=None,
                                 message_type=event['type'], send_to_client=True, send_to_group=False)
+
+    async def supplier_open(self, event):
+        '''
+        subject opens supplier from subject screen, also show on their group members screens
+        '''
+
+        logger = logging.getLogger(__name__)
+
+        status = "success"
+        error_message = ""
+
+        event_data =  event["message_text"]
+        player_id = self.session_players_local[event["player_key"]]["id"]
+        world_state = self.world_state_local
+        
+        session_supplier_id = event_data.get("session_supplier_id", None)
+        session_supplier = self.world_state_local["session_suppliers"][str(session_supplier_id)]
+        parameter_set_supplier = self.parameter_set_local["parameter_set_suppliers"][str(session_supplier["parameter_set_supplier_id"])]
+
+        session_player = self.world_state_local["session_players"][str(player_id)]
+
+        # check if safe is already being opened
+        if session_supplier["status"] == "opening":
+            status = "fail"
+            error_message = "The safe is already being opened."
+
+        #check if safe is already open
+        if session_supplier["status"] == "open":
+            status = "fail"
+            error_message = "The safe is already open."
+
+        #start opening the safe
+        session_supplier["status"] = "opening"
+        session_supplier["current_working_player_id"] = player_id
+        session_supplier["time_remaining"] = parameter_set_supplier["transfer_length"]
+
+        session_player["frozen"] = True
+        session_player["tractor_beam_target"] = {"type":"supplier", "id":session_supplier_id}
+        session_player["current_location"] = event_data["current_location"]
+        session_player["target_location"] = event_data["target_location"]
+
+        result = {"session_player_id" : player_id,
+                  "session_player" : session_player,
+                  "session_supplier_id" : session_supplier_id,
+                  "session_supplier" : session_supplier,
+                  "error_message" : error_message,
+                  "status" : status}
+
+
+        if status == "success":
+            await self.store_world_state()
+
+            self.session_events.append(SessionEvent(session_id=self.session_id,
+                                                                session_player_id=player_id,
+                                                                type=event['type'],
+                                                                period_number=world_state["current_period"],
+                                                                time_remaining=world_state["time_remaining"],
+                                                                data=result))
+
+            await self.send_message(message_to_self=None, message_to_group=result,
+                                message_type=event['type'], send_to_client=False,
+                                send_to_group=True)
+        else:
+            await self.send_message(message_to_self=None, message_to_group=result,
+                                message_type=event['type'], send_to_client=False,
+                                send_to_group=True, target_list=[player_id])
+
+    async def update_supplier_open(self, event):
+        '''
+        update supplier open from subject screen
+        '''
+
+        event_data = json.loads(event["group_data"])
+
+        await self.send_message(message_to_self=event_data, message_to_group=None,
+                                message_type=event['type'], send_to_client=True, 
+                                send_to_group=False)
                                       
     
 

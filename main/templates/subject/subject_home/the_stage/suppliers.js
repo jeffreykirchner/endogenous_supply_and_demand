@@ -68,3 +68,62 @@ update_pixi_suppliers: function update_pixi_suppliers()
         let session_supplier_id = world_state.session_suppliers_order[i];
       }
 },
+
+/**
+ * send click to open the supplier to server
+ */
+send_supplier_open: function send_supplier_open(session_supplier_id)
+{
+    if(app.working) return;
+
+    app.working = true;
+
+    let session_player = app.session.world_state.session_players[app.session_player.id.toString()];
+
+    app.send_message("supplier_open", 
+                     {"session_supplier_id" : session_supplier_id,
+                      "current_location" : session_player.current_location,
+                      "target_location" : session_player.target_location},
+                     "group"); 
+},
+
+/**
+ * take result of supplier click from server
+ */
+take_update_supplier_open: function take_update_supplier_open(message_data)
+{
+    let session_player_id = message_data.session_player_id;
+    let session_player = app.session.world_state.session_players[session_player_id.toString()];
+
+    app.working = false;
+
+    if(message_data.status == "success")
+    {
+        
+        let session_supplier_id = message_data.session_supplier_id;
+        let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
+        let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
+        let world_state = app.session.world_state;
+
+        world_state.session_suppliers[session_supplier_id.toString()] = message_data.session_supplier;
+        session_player.frozen = message_data.session_player.frozen;
+        session_player.tractor_beam_target = message_data.session_player.tractor_beam_target;
+
+        app.update_pixi_suppliers();
+    }
+    else
+    {
+        if(app.is_subject && session_player_id==app.session_player.id)
+        {
+             app.add_text_emitters(`Error: ${message_data.error_message}`,
+                                    session_player.current_location.x, 
+                                    session_player.current_location.y,
+                                    session_player.current_location.x,
+                                    session_player.current_location.y-100,
+                                    0xFFFFFF,
+                                    28,
+                                    null);
+        }
+    } 
+},
+
