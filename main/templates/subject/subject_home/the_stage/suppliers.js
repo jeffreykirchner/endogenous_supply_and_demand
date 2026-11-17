@@ -23,29 +23,29 @@ setup_pixi_suppliers: function setup_pixi_suppliers()
         let supplier_sprite = PIXI.Sprite.from(app.pixi_textures["safe_closed_tex"]);
         supplier_sprite.anchor.set(0.5);
 
-        //crack time label
-        let crack_time_label = new PIXI.Text({text:`Crack Time: ${parameter_set_supplier.transfer_length.toString()}s`, style:{
+        //open time label
+        let open_time_label = new PIXI.Text({text:`Open Time: ${parameter_set_supplier.transfer_length.toString()}s`, style:{
             fontFamily: 'Arial',
             fontSize: 30,
             fill: 'white',
         }});
         // owner_label.eventMode = 'passive'; 
-        crack_time_label.anchor.set(.5, 1);
-        crack_time_label.position.set(0, -supplier_sprite.height/2 - 5);
+        open_time_label.anchor.set(.5, 1);
+        open_time_label.position.set(0, -supplier_sprite.height/2 - 5);
 
-        //crack cost label
-        let crack_cost_label = new PIXI.Text({text:`Crack Cost: ${parameter_set_supplier.cost.toString()}¢`, style:{
+        //open cost label
+        let open_cost_label = new PIXI.Text({text:`Open Cost: ${parameter_set_supplier.cost.toString()}¢`, style:{
             fontFamily: 'Arial',
             fontSize: 30,
             fill: 'white',
         }});
         // owner_label.eventMode = 'passive'; 
-        crack_cost_label.anchor.set(.5, 0);
-        crack_cost_label.position.set(0, -supplier_sprite.height/2 - 70);
+        open_cost_label.anchor.set(.5, 0);
+        open_cost_label.position.set(0, -supplier_sprite.height/2 - 70);
 
         supplier_container.addChild(supplier_sprite);
-        supplier_container.addChild(crack_time_label);
-        supplier_container.addChild(crack_cost_label);
+        supplier_container.addChild(open_time_label);
+        supplier_container.addChild(open_cost_label);
 
         pixi_suppliers[i].supplier_container = supplier_container;
         
