@@ -92,8 +92,9 @@ send_supplier_open: function send_supplier_open(session_supplier_id)
  */
 take_update_supplier_open: function take_update_supplier_open(message_data)
 {
+    let world_state = app.session.world_state;
     let session_player_id = message_data.session_player_id;
-    let session_player = app.session.world_state.session_players[session_player_id.toString()];
+    let session_player = world_state.session_players[session_player_id.toString()];
 
     app.working = false;
 
@@ -101,13 +102,17 @@ take_update_supplier_open: function take_update_supplier_open(message_data)
     {
         
         let session_supplier_id = message_data.session_supplier_id;
-        let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
+        let session_supplier = world_state.session_suppliers[session_supplier_id.toString()];
         let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
-        let world_state = app.session.world_state;
+       
 
-        world_state.session_suppliers[session_supplier_id.toString()] = message_data.session_supplier;
+        session_supplier.status = message_data.session_supplier.status;
+        session_supplier.current_working_player = message_data.session_supplier.current_working_player;
+        session_supplier.time_remaining = message_data.session_supplier.time_remaining;
+
         session_player.frozen = message_data.session_player.frozen;
         session_player.tractor_beam_target = message_data.session_player.tractor_beam_target;
+        session_player.interaction = message_data.session_player.interaction;
 
         app.update_pixi_suppliers();
     }
@@ -125,5 +130,29 @@ take_update_supplier_open: function take_update_supplier_open(message_data)
                                     null);
         }
     } 
+},
+
+/**
+ * take the result of supplier open once the opening process is complete from the server
+ */
+take_update_supplier_open_complete: function take_update_supplier_open_complete(message_data)
+{
+    let world_state = app.session.world_state;
+
+    let session_player_id = message_data.session_player_id;
+    let session_player = world_state.session_players[session_player_id.toString()];
+
+    let session_supplier_id = message_data.session_supplier_id;
+    let session_supplier = world_state.session_suppliers[session_supplier_id.toString()];
+    let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
+    
+    session_supplier.status = message_data.session_supplier.status;
+    session_supplier.current_working_player = message_data.session_supplier.current_working_player;
+    session_supplier.time_remaining = message_data.session_supplier.time_remaining;
+
+    session_player.frozen = message_data.session_player.frozen;
+    session_player.tractor_beam_target = message_data.session_player.tractor_beam_target;
+    session_player.interaction = message_data.session_player.interaction;
+    session_player.inventory = message_data.session_player.inventory;
 },
 

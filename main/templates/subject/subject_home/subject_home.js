@@ -213,6 +213,9 @@ let app = Vue.createApp({
                 case "update_supplier_open":
                     app.take_update_supplier_open(message_data);
                     break;
+                case "update_supplier_open_complete":
+                    app.take_update_supplier_open_complete(message_data);
+                    break;
             }
 
             app.first_load_done = true;

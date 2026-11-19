@@ -207,6 +207,7 @@ class TimerMixin():
                 result["target_locations"][i] = self.world_state_local["session_players"][i]["target_location"]
 
             session_player_status = {}
+            session_player_supplier_transfers = []
 
             #decrement waiting and interaction time
             for p in self.world_state_local["session_players"]:
@@ -220,6 +221,24 @@ class TimerMixin():
 
                     if session_player["interaction"] == 0:
                         session_player["cool_down"] = self.parameter_set_local["cool_down_length"]
+
+                        tractor_beam_target = session_player["tractor_beam_target"]
+
+                        #move good from the supplier to the player
+                        if tractor_beam_target["type"] == "supplier":
+                            session_supplier = self.world_state_local["session_suppliers"][str(tractor_beam_target["id"])]
+                            parameter_set_supplier = self.parameter_set_local["parameter_set_suppliers"][str(tractor_beam_target["id"])]
+
+                            session_supplier["current_working_player"] = None
+                            session_supplier["status"] = "open"
+
+                            session_player["inventory"] += 1
+                            session_player["earnings"] -= parameter_set_supplier["cost"]
+
+                            session_player_supplier_transfers.append({"session_player_id": p,
+                                                                      "session_player": session_player,
+                                                                       "session_supplier_id": tractor_beam_target["id"],
+                                                                       "session_supplier": session_supplier})
                 
                 if session_player["interaction"] == 0:
                     session_player["frozen"] = False
@@ -231,8 +250,8 @@ class TimerMixin():
                                             "tractor_beam_target" : session_player["tractor_beam_target"]}                
             
             result["session_player_status"] = session_player_status
+            result["session_player_supplier_transfers"] = session_player_supplier_transfers
 
-           
             self.session_events.append(SessionEvent(session_id=self.session_id, 
                                                     type="time",
                                                     period_number=self.world_state_local["current_period"],

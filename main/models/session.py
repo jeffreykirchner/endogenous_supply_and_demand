@@ -197,7 +197,7 @@ class Session(models.Model):
             v['cool_down'] = 0
             v['interaction'] = 0
             v['earnings'] = self.parameter_set.starting_cash
-            v["inventory"] = []
+            v["inventory"] = 0
             v['parameter_set_player_id'] = i['parameter_set_player__id']
             v['id'] = i['id']
             

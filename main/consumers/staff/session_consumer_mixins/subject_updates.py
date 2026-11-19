@@ -670,6 +670,7 @@ class SubjectUpdatesMixin():
         session_player["tractor_beam_target"] = {"type":"supplier", "id":session_supplier_id}
         session_player["current_location"] = event_data["current_location"]
         session_player["target_location"] = event_data["target_location"]
+        session_player["interaction"] = parameter_set_supplier["transfer_length"]
 
         result = {"session_player_id" : player_id,
                   "session_player" : session_player,
