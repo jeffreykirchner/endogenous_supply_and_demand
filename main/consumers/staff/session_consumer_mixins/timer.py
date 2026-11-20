@@ -172,18 +172,18 @@ class TimerMixin():
 
                     last_period["consumption_completed"] = True
                     
-                    for i in self.world_state_local["session_players"]:
+                    # for i in self.world_state_local["session_players"]:
 
-                        period_earnings = Decimal(self.world_state_local["session_players"][i]["inventory"][last_period_id_s]) * \
-                                          Decimal(self.parameter_set_local["token_cents_value"])
+                        # period_earnings = Decimal(self.world_state_local["session_players"][i]["inventory"][last_period_id_s]) * \
+                        #                   Decimal(self.parameter_set_local["token_cents_value"])
 
-                        self.world_state_local["session_players"][i]["earnings"] = Decimal(self.world_state_local["session_players"][i]["earnings"]) + period_earnings
+                        # self.world_state_local["session_players"][i]["earnings"] = Decimal(self.world_state_local["session_players"][i]["earnings"]) + period_earnings
 
-                        result["earnings"][i] = {}
-                        result["earnings"][i]["total_earnings"] = self.world_state_local["session_players"][i]["earnings"]
-                        result["earnings"][i]["period_earnings"] = period_earnings
+                        # result["earnings"][i] = {}
+                        # result["earnings"][i]["total_earnings"] = self.world_state_local["session_players"][i]["earnings"]
+                        # result["earnings"][i]["period_earnings"] = period_earnings
                         
-                        current_period.summary_data[i]["earnings"] = result["earnings"][i]["period_earnings"]
+                        # current_period.summary_data[i]["earnings"] = result["earnings"][i]["period_earnings"]
 
                     await current_period.asave()
 
@@ -237,8 +237,8 @@ class TimerMixin():
 
                             session_player_supplier_transfers.append({"session_player_id": p,
                                                                       "session_player": session_player,
-                                                                       "session_supplier_id": tractor_beam_target["id"],
-                                                                       "session_supplier": session_supplier})
+                                                                      "session_supplier_id": tractor_beam_target["id"],
+                                                                      "session_supplier": session_supplier})
                 
                 if session_player["interaction"] == 0:
                     session_player["frozen"] = False

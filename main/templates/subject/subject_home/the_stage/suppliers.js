@@ -49,7 +49,6 @@ setup_pixi_suppliers: function setup_pixi_suppliers()
 
         pixi_suppliers[i].supplier_container = supplier_container;
         
-
         pixi_container_main.addChild(pixi_suppliers[i].supplier_container);
       
     }

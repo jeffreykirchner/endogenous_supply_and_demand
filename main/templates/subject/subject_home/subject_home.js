@@ -474,6 +474,36 @@ let app = Vue.createApp({
                 }
             }
 
+            //update supplier transfers
+            for(let s in message_data.session_player_supplier_transfers)
+            {
+                let transfer = message_data.session_player_supplier_transfers[s];
+
+                let session_player_id = transfer.session_player_id;
+                let session_supplier_id = transfer.session_supplier_id;
+
+                let session_player = app.session.world_state.session_players[transfer.session_player_id.toString()]; 
+                
+                let session_supplier_parameter_set = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
+                let supplier_location = {x:session_supplier_parameter_set.x, 
+                                         y:session_supplier_parameter_set.y};
+
+                app.session.world_state.session_players[session_player.id].inventory = session_player.inventory;
+                
+                let elements = [];
+
+                element = {source_change:"",
+                           target_change:`-${session_supplier_parameter_set.cost}¢`, 
+                           texture:app.pixi_textures[good_one+"_tex"]}
+                elements.push(element);
+
+                app.add_transfer_beam(supplier_location, 
+                                      session_player.current_location,
+                                      elements,
+                                      show_source_emitter=false,
+                                      show_target_emitter=true);
+            }
+
             //add notices
             for(let i in app.session.parameter_set.parameter_set_notices)
             {
