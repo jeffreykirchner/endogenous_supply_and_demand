@@ -308,12 +308,12 @@ select_all: function select_all()
     if(app.selected_player.interaction_type == "send")
     {
         let session_player = app.session.world_state.session_players[app.session_player.id];
-        app.selected_player.interaction_amount = session_player.inventory[app.session.session_periods_order[app.session.world_state.current_period-1]];
+        app.selected_player.interaction_amount = session_player.inventory;
     }
     else if(app.selected_player.interaction_type == "take")
     {
         let session_player = app.session.world_state.session_players[app.selected_player.selected_player_id];
-        app.selected_player.interaction_amount =session_player.inventory[app.session.session_periods_order[app.session.world_state.current_period-1]];
+        app.selected_player.interaction_amount =session_player.inventory;
     }
 },
 
@@ -329,7 +329,7 @@ update_player_inventory: function update_player_inventory()
     for(const i in app.session.session_players_order)
     {
         const player_id = app.session.session_players_order[i];
-        pixi_avatars[player_id].inventory_label.text = app.session.world_state.session_players[player_id].inventory[period_id];
+        pixi_avatars[player_id].inventory_label.text = app.session.world_state.session_players[player_id].inventory;
     }
 },
 
@@ -444,11 +444,11 @@ take_interaction: function take_interaction(message_data)
         }
 
         //update inventory
-        source_player.inventory[period] = message_data.source_player_inventory;
-        target_player.inventory[period] = message_data.target_player_inventory;
+        source_player.inventory = message_data.source_player_inventory;
+        target_player.inventory = message_data.target_player_inventory;
         
-        pixi_avatars[source_player_id].inventory_label.text = source_player.inventory[currnent_period_id];
-        pixi_avatars[target_player_id].inventory_label.text = target_player.inventory[currnent_period_id];
+        pixi_avatars[source_player_id].inventory_label.text = source_player.inventory;
+        pixi_avatars[target_player_id].inventory_label.text = target_player.inventory;
 
         //add transfer beam
         if(message_data.direction == "send")

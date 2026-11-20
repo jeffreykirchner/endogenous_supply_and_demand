@@ -420,12 +420,12 @@ class SubjectUpdatesMixin():
 
             if interaction_type == 'take':
                 #take from target
-                if target_player["inventory"][current_period_id] < interaction_amount:
+                if target_player["inventory"] < interaction_amount:
                     status = "fail"
                     error_message = "They do not have enough cherries."
                 else:
-                    target_player["inventory"][current_period_id] -= interaction_amount
-                    source_player["inventory"][current_period_id] += interaction_amount
+                    target_player["inventory"] -= interaction_amount
+                    source_player["inventory"] += interaction_amount
 
                     result["target_player_change"] = f"-{interaction_amount}"
                     result["source_player_change"] = f"+{interaction_amount}"       
@@ -434,12 +434,12 @@ class SubjectUpdatesMixin():
                     current_period.summary_data[target_player_id_s]["interactions"][player_id_s]["cherries_they_took"] += interaction_amount  
             else:
                 #give to target
-                if source_player["inventory"][current_period_id] < interaction_amount:
+                if source_player["inventory"] < interaction_amount:
                     status = "fail"
                     error_message = "You do not have enough cherries."
                 else:
-                    source_player["inventory"][current_period_id] -= interaction_amount
-                    target_player["inventory"][current_period_id] += interaction_amount
+                    source_player["inventory"] -= interaction_amount
+                    target_player["inventory"] += interaction_amount
 
                     result["source_player_change"] = f"-{interaction_amount}"
                     result["target_player_change"] = f"+{interaction_amount}"
@@ -452,8 +452,8 @@ class SubjectUpdatesMixin():
 
         if status != "fail":
 
-            result["source_player_inventory"] = source_player["inventory"][current_period_id]
-            result["target_player_inventory"] = target_player["inventory"][current_period_id]
+            result["source_player_inventory"] = source_player["inventory"]
+            result["target_player_inventory"] = target_player["inventory"]
 
             result["period"] = current_period_id
             result["direction"] = interaction_type
@@ -662,15 +662,16 @@ class SubjectUpdatesMixin():
             error_message = "The safe is already open."
 
         #start opening the safe
-        session_supplier["status"] = "opening"
-        session_supplier["current_working_player_id"] = player_id
-        session_supplier["time_remaining"] = parameter_set_supplier["transfer_length"]
+        if status == "success":
+            session_supplier["status"] = "opening"
+            session_supplier["current_working_player_id"] = player_id
+            session_supplier["time_remaining"] = parameter_set_supplier["transfer_length"]
 
-        session_player["frozen"] = True
-        session_player["tractor_beam_target"] = {"type":"supplier", "id":session_supplier_id}
-        session_player["current_location"] = event_data["current_location"]
-        session_player["target_location"] = event_data["target_location"]
-        session_player["interaction"] = parameter_set_supplier["transfer_length"]
+            session_player["frozen"] = True
+            session_player["tractor_beam_target"] = {"type":"supplier", "id":session_supplier_id}
+            session_player["current_location"] = event_data["current_location"]
+            session_player["target_location"] = event_data["target_location"]
+            session_player["interaction"] = parameter_set_supplier["transfer_length"]
 
         result = {"session_player_id" : player_id,
                   "session_player" : session_player,

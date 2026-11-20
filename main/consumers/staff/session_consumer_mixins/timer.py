@@ -104,7 +104,7 @@ class TimerMixin():
             last_period["consumption_completed"] = True
             
             for i in self.world_state_local["session_players"]:
-                period_earnings = (self.world_state_local["session_players"][i]["inventory"][last_period_id_s] * 
+                period_earnings = (self.world_state_local["session_players"][i]["inventory"] * 
                                            Decimal(self.parameter_set_local["token_cents_value"]))
                 
                 self.world_state_local["session_players"][i]["earnings"] += period_earnings

@@ -58,7 +58,7 @@ subject_pointer_click: function subject_pointer_click(event)
         let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
         let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
 
-        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 175)
+        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 100)
         {            
             app.add_text_emitters("Invalid movement location.", 
                             local_pos.x, 

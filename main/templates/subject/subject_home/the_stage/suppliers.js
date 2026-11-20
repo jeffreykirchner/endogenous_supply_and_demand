@@ -149,9 +149,25 @@ take_update_supplier_open_complete: function take_update_supplier_open_complete(
     session_supplier.current_working_player = message_data.session_supplier.current_working_player;
     session_supplier.time_remaining = message_data.session_supplier.time_remaining;
 
-    session_player.frozen = message_data.session_player.frozen;
-    session_player.tractor_beam_target = message_data.session_player.tractor_beam_target;
-    session_player.interaction = message_data.session_player.interaction;
     session_player.inventory = message_data.session_player.inventory;
+
+    let supplier_location = {x:parameter_set_supplier.x, 
+                             y:parameter_set_supplier.y};
+
+    let elements = [];
+
+    let element_1 = {source_change:"",
+                     target_change:`-${parameter_set_supplier.cost}¢, +`, 
+                     texture:app.pixi_textures["cherry_tex"]}
+
+    elements.push(element_1);
+
+    app.add_transfer_beam(supplier_location, 
+                          session_player.current_location,
+                          elements,
+                          false,
+                          true);
+
+    app.update_player_inventory();
 },
 
