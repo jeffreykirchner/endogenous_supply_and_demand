@@ -31,7 +31,7 @@
                                 id="id_start_send_button"
                                 title="Send Cherries"                       
                                 v-bind:disabled="reconnecting || working">
-                            Send to:<br><img src='/static/cherry.png' width='20'> <i class="fas fa-arrow-right"></i> Avatar [[selected_player.parameter_set_player.id_label]]
+                            Send <img src='/static/cherry.png' width='20'> to:<br>[[selected_player.parameter_set_player.id_label]]
                         </button>
                     </div>
                 </div>
@@ -40,11 +40,11 @@
                     <div class="col text-center">
                         <button type="button"
                                 class="btn btn-lg btn-outline-primary mr-2"
-                                v-on:click = "start_take()"      
-                                id="id_start_take_button"                          
-                                title="Take Cherries"                       
+                                v-on:click = "start_cash()"
+                                id="id_start_cash_button"
+                                title="Send Cents"                       
                                 v-bind:disabled="reconnecting || working">
-                            Take from:<br> Avatar [[selected_player.parameter_set_player.id_label]] <i class="fas fa-arrow-right"></i>  <img src='/static/cherry.png' width='20'>
+                            Send cents (¢) to:<br> [[selected_player.parameter_set_player.id_label]]
                         </button>
                     </div>
                 </div>

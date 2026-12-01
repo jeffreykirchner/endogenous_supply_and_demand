@@ -278,6 +278,7 @@ class SubjectUpdatesMixin():
         try:
             player_id = self.session_players_local[event["player_key"]]["id"]
             target_player_id = event["message_text"]["target_player_id"]
+            interaction_type =  event["message_text"]["interaction_type"]
         except:
             logger.warning(f"tractor_beam: invalid data, {event['message_text']}")
             status = "fail"
@@ -327,13 +328,20 @@ class SubjectUpdatesMixin():
             target_player["state"] = "tractor_beam_target"
             target_player["state_payload"] = {}
 
-            source_player['tractor_beam_target'] = target_player_id
-            source_player['interaction'] = self.parameter_set_local['interaction_length']
+            source_player['tractor_beam_target'] = {"type": interaction_type, 
+                                                    "source_player_id": player_id,
+                                                    "target_player_id": target_player_id}
 
+            target_player['tractor_beam_target'] = {"type": interaction_type,
+                                                    "source_player_id": player_id,
+                                                    "target_player_id": target_player_id}
+            
+            source_player['interaction'] = self.parameter_set_local['interaction_length']
             target_player['interaction'] = self.parameter_set_local['interaction_length']
 
             result["player_id"] = player_id
             result["target_player_id"] = target_player_id
+            result["interaction_type"] = interaction_type
 
             await self.store_world_state()
 

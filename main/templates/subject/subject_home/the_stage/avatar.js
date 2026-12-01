@@ -200,6 +200,8 @@ setup_pixi_subjects: function setup_pixi_subjects(){
         pixi_avatars[app.session_player.id].avatar_container.zIndex = 999;
         pixi_avatars[app.session_player.id].chat.container.zIndex = current_z_index;
     }
+
+    app.update_player_inventory();
 },
 
 /**
@@ -275,23 +277,35 @@ subject_avatar_click: function subject_avatar_click(target_player_id)
  */
 start_send: function start_send()
 {
-    app.selected_player.interaction_type = "send";
+    // app.selected_player.interaction_type = "send";
+    // app.selected_player.interaction_amount = 0;
+    // app.interaction_start_modal.hide();
+    // app.interaction_modal.toggle();
+    // app.interaction_modal_open = true;
+
+    let session_player = app.session.world_state.session_players[app.session_player.id];
+    let target_player = app.session.world_state.session_players[app.selected_player.selected_player_id];
+    
+    app.working = true;
+    app.selected_player.interaction_type = "units";
     app.selected_player.interaction_amount = 0;
-    app.interaction_start_modal.hide();
-    app.interaction_modal.toggle();
-    app.interaction_modal_open = true;
+    
+    app.send_message("tractor_beam", 
+                    {"target_player_id": app.selected_player.selected_player_id,
+                     "interaction_type": app.selected_player.interaction_type},
+                     "group");
 },
 
 /**
- * start take cherries
+ * start send cash
  */
-start_take: function start_take()
+start_cash: function start_cash()
 {
     let session_player = app.session.world_state.session_players[app.session_player.id];
     let target_player = app.session.world_state.session_players[app.selected_player.selected_player_id];
     
     app.working = true;
-    app.selected_player.interaction_type = "take";
+    app.selected_player.interaction_type = "cash";
     app.selected_player.interaction_amount = 0;
     
     app.send_message("tractor_beam", 
@@ -344,6 +358,7 @@ take_tractor_beam: function take_tractor_beam(message_data)
     {
         let player_id = message_data.player_id;
         let target_player_id = message_data.target_player_id;
+        let interaction_type = message_data.interaction_type;
     
         app.session.world_state.session_players[player_id].tractor_beam_target = target_player_id;
     
@@ -359,8 +374,11 @@ take_tractor_beam: function take_tractor_beam(message_data)
             {
                 app.interaction_start_modal.hide();
 
-                app.interaction_modal.toggle();
-                app.interaction_modal_open = true;
+                if(interaction_type == "units")
+                {
+                    app.interaction_modal.toggle();
+                    app.interaction_modal_open = true;
+                }
 
                 app.working = false;
             }

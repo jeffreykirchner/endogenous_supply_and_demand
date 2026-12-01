@@ -31,11 +31,11 @@
 
                 <div class="row h5 mt-2">
                     <div class="col text-center">
-                        <span v-if="selected_player.interaction_type=='send'">
-                            Send <i class="fas fa-arrow-right"></i> cherries to Avatar [[selected_player.parameter_set_player.id_label]]
+                        <span v-if="selected_player.interaction_type=='units'">
+                            Send <i class="fas fa-arrow-right"></i> cherries to [[selected_player.parameter_set_player.id_label]]
                         </span>
-                        <span v-if="selected_player.interaction_type=='take'">
-                            Take <i class="fas fa-arrow-left"></i> cherries from [[selected_player.parameter_set_player.id_label]]
+                        <span v-if="selected_player.interaction_type=='cash'">
+                            Send <i class="fas fa-arrow-left"></i> cents (¢) to [[selected_player.parameter_set_player.id_label]]
                         </span>
                     </div>
                 </div>
@@ -49,16 +49,6 @@
                                 min="0"
                                 max="999"
                                 step="1">    
-                        </div>
-
-                        <div class="col-4 ms-0 ps-1 pe-0">
-                            <button type="button"
-                                class="btn btn-outline-primary btn-lg"
-                                v-on:click = "select_all()"
-                                title="Select all cherries"                       
-                                v-bind:disabled="reconnecting || working">
-                                All <i class="fas fa-check-double"></i>
-                            </button>
                         </div>
                     </div>                   
                 </div>
