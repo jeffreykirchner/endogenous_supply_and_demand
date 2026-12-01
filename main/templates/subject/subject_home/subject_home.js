@@ -304,6 +304,7 @@ let app = Vue.createApp({
             app.setup_pixi_barrier();
             app.update_subject_status_overlay();
             app.setup_pixi_minimap();
+            app.update_player_inventory();
         },
 
         /** send winsock request to get session info
@@ -388,31 +389,32 @@ let app = Vue.createApp({
         take_update_time: function take_update_time(message_data){
           
             let status = message_data.value;
+            let world_state = app.session.world_state;
 
             if(status == "fail") return;
 
             let period_change = false;
             let period_earnings = 0;
 
-            if (message_data.period_is_over)
-            {
-                period_earnings = message_data.earnings[app.session_player.id].period_earnings;
-                app.session.world_state.session_players[app.session_player.id].earnings = message_data.earnings[app.session_player.id].total_earnings;
-            }
+            // if (message_data.period_is_over)
+            // {
+            //     period_earnings = message_data.earnings[app.session_player.id].period_earnings;
+            //     app.session.world_state.session_players[app.session_player.id].earnings = message_data.earnings[app.session_player.id].total_earnings;
+            // }
 
             app.session.started = message_data.started;
 
-            app.session.world_state.current_period = message_data.current_period;
-            app.session.world_state.time_remaining = message_data.time_remaining;
-            app.session.world_state.timer_running = message_data.timer_running;
-            app.session.world_state.started = message_data.started;
-            app.session.world_state.finished = message_data.finished;
-            app.session.world_state.current_experiment_phase = message_data.current_experiment_phase;
+            world_state.current_period = message_data.current_period;
+            world_state.time_remaining = message_data.time_remaining;
+            world_state.timer_running = message_data.timer_running;
+            world_state.started = message_data.started;
+            world_state.finished = message_data.finished;
+            world_state.current_experiment_phase = message_data.current_experiment_phase;
 
             // app.session.world_state.finished = message_data.finished;
         
             //collect names
-            if(app.session.world_state.current_experiment_phase == 'Names')
+            if(world_state.current_experiment_phase == 'Names')
             {
                 app.show_end_game_modal();
             }            
@@ -425,24 +427,36 @@ let app = Vue.createApp({
             //period has changed
             if(message_data.period_is_over)
             {
-                Vue.nextTick(() => {
-                    let current_location = app.session.world_state.session_players[app.session_player.id].current_location;
+                // Vue.nextTick(() => {
+                //     let current_location = app.session.world_state.session_players[app.session_player.id].current_location;
 
-                    app.add_text_emitters("+" + period_earnings + "¢", 
-                            current_location.x, 
-                            current_location.y,
-                            current_location.x,
-                            current_location.y-100,
-                            0xFFFFFF,
-                            28,
-                            null)                    
-                });          
-                
-                app.setup_pixi_minimap();
-                app.update_player_inventory();
+                //     app.add_text_emitters("+" + period_earnings + "¢", 
+                //             current_location.x, 
+                //             current_location.y,
+                //             current_location.x,
+                //             current_location.y-100,
+                //             0xFFFFFF,
+                //             28,
+                //             null)                    
+                // });          
+
+                //update supplier status
+                for(let s in world_state.session_suppliers)
+                {
+                    let session_supplier = message_data.session_supplier_status[s];
+                    let session_supplier_state = world_state.session_suppliers[s];
+                    
+                    session_supplier_state.status = session_supplier.status;
+                    session_supplier_state.current_working_player = session_supplier.current_working_player;
+
+                    pixi_suppliers[s].supplier_closed_sprite.visible = true;
+                    pixi_suppliers[s].supplier_open_sprite.visible = false;
+                }
+
+                app.setup_pixi_minimap();                
 
                 //add break notice
-                if(app.session.world_state.current_period % app.session.parameter_set.break_frequency == 0)
+                if(world_state.current_period % app.session.parameter_set.break_frequency == 0)
                 {
                     app.add_notice("Break Time: Interactions are disabled. Chat is enabled.", 
                                     app.session.world_state.current_period,
@@ -454,11 +468,23 @@ let app = Vue.createApp({
             for(let p in message_data.session_player_status)
             {
                 let session_player = message_data.session_player_status[p];
-                app.session.world_state.session_players[p].interaction = session_player.interaction;
-                app.session.world_state.session_players[p].frozen = session_player.frozen;
-                app.session.world_state.session_players[p].cool_down = session_player.cool_down;
-                app.session.world_state.session_players[p].tractor_beam_target = session_player.tractor_beam_target;
+                let session_player_state = app.session.world_state.session_players[p];
+
+                session_player_state.interaction = session_player.interaction;
+                session_player_state.frozen = session_player.frozen;
+                session_player_state.cool_down = session_player.cool_down;
+                session_player_state.tractor_beam_target = session_player.tractor_beam_target;
+                session_player_state.inventory = session_player.inventory;
+                session_player_state.earnings = session_player.earnings;
+
+                if(message_data.period_is_over)
+                {
+                    session_player_state.current_location = session_player.current_location;
+                    session_player_state.target_location = session_player.target_location;
+                }
             }
+
+            app.update_player_inventory();
 
             //update player location
             for(let p in message_data.current_locations)

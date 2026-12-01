@@ -58,7 +58,25 @@ subject_pointer_click: function subject_pointer_click(event)
         let session_supplier = app.session.world_state.session_suppliers[session_supplier_id.toString()];
         let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[session_supplier_id.toString()];
 
-        if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 100)
+        let pixi_supplier_container = pixi_suppliers[session_supplier_id].supplier_container;
+
+        // if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 100)
+        // {            
+        //     app.add_text_emitters("Invalid movement location.", 
+        //                     local_pos.x, 
+        //                     local_pos.y,
+        //                     local_pos.x,
+        //                     local_pos.y-100,
+        //                     0xFFFFFF,
+        //                     28,
+        //                     null);
+        //     return;
+        // }
+        // let supplier_rect = {x:pixi_supplier_container.x - pixi_supplier_container.width/2, 
+        //                      y:pixi_supplier_container.y - pixi_supplier_container.height/2, 
+        //                      width:pixi_supplier_container.width, 
+        //                      height:pixi_supplier_container.height};
+        if(app.check_point_in_bounding_box(local_pos, pixi_suppliers[session_supplier_id].bounding_box))
         {            
             app.add_text_emitters("Invalid movement location.", 
                             local_pos.x, 

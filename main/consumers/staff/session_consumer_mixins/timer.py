@@ -171,8 +171,23 @@ class TimerMixin():
                     current_period = await session.aget_current_session_period()
 
                     last_period["consumption_completed"] = True
-                    
-                    # for i in self.world_state_local["session_players"]:
+
+                    # reset player locations and status
+                    for i in self.world_state_local["session_players"]:
+
+                        session_player = self.world_state_local["session_players"][i]
+                        parameter_set_player = self.parameter_set_local["parameter_set_players"][str(session_player["parameter_set_player_id"])]
+                        
+                        session_player["frozen"] = False
+                        session_player["interaction"] = 0
+                        session_player["tractor_beam_target"] = None
+                        session_player["cool_down"] = 0
+                        session_player["inventory"] = 0
+                        session_player["current_location"] = {"x" : parameter_set_player["start_x"], 
+                                                              "y" : parameter_set_player["start_y"]}
+                        session_player["target_location"] = {"x" : parameter_set_player["start_x"] + 0.1, 
+                                                             "y" : parameter_set_player["start_y"]}
+
 
                         # period_earnings = Decimal(self.world_state_local["session_players"][i]["inventory"][last_period_id_s]) * \
                         #                   Decimal(self.parameter_set_local["token_cents_value"])
@@ -184,6 +199,13 @@ class TimerMixin():
                         # result["earnings"][i]["period_earnings"] = period_earnings
                         
                         # current_period.summary_data[i]["earnings"] = result["earnings"][i]["period_earnings"]
+                    
+                    #reset supplier status
+                    for i in self.world_state_local["session_suppliers"]:
+                        session_supplier = self.world_state_local["session_suppliers"][i]
+
+                        session_supplier["status"] = "closed"
+                        session_supplier["current_working_player"] = None
 
                     await current_period.asave()
 
@@ -207,6 +229,7 @@ class TimerMixin():
                 result["target_locations"][i] = self.world_state_local["session_players"][i]["target_location"]
 
             session_player_status = {}
+            session_supplier_status = {}
             session_player_supplier_transfers = []
 
             #decrement waiting and interaction time
@@ -220,7 +243,7 @@ class TimerMixin():
                     session_player["interaction"] -= 1
 
                     if session_player["interaction"] == 0:
-                        session_player["cool_down"] = self.parameter_set_local["cool_down_length"]
+                        # session_player["cool_down"] = self.parameter_set_local["cool_down_length"]
 
                         tractor_beam_target = session_player["tractor_beam_target"]
 
@@ -247,9 +270,20 @@ class TimerMixin():
                 session_player_status[p] = {"interaction": session_player["interaction"], 
                                             "frozen": session_player["frozen"], 
                                             "cool_down": session_player["cool_down"],
-                                            "tractor_beam_target" : session_player["tractor_beam_target"]}                
+                                            "tractor_beam_target" : session_player["tractor_beam_target"],
+                                            "inventory" : session_player["inventory"],
+                                            "earnings" : session_player["earnings"],
+                                            "current_location" : session_player["current_location"],
+                                            "target_location" : session_player["target_location"]}
+
+            for s in self.world_state_local["session_suppliers"]:
+                session_supplier = self.world_state_local["session_suppliers"][s]
+
+                session_supplier_status[s] = {"status": session_supplier["status"],
+                                              "current_working_player": session_supplier["current_working_player"]}
             
             result["session_player_status"] = session_player_status
+            result["session_supplier_status"] = session_supplier_status
             result["session_player_supplier_transfers"] = session_player_supplier_transfers
 
             self.session_events.append(SessionEvent(session_id=self.session_id, 

@@ -93,6 +93,20 @@ check_point_in_rectagle: function check_point_in_rectagle(point, rect)
 },
 
 /**
+ * check if point is within a bounding box
+ */
+check_point_in_bounding_box: function check_point_in_bounding_box(point, bounding_box)
+{
+    if(point.x >= bounding_box.minX && point.x <= bounding_box.maxX &&
+         point.y >= bounding_box.minY && point.y <= bounding_box.maxY)
+    {
+        return true;
+    }
+
+    return false;
+},
+
+/**
  * degrees to radians
  */
 degrees_to_radians: function degrees_to_radians(degrees)
