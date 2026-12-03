@@ -260,9 +260,10 @@ subject_avatar_click: function subject_avatar_click(target_player_id)
 
     // console.log("subject avatar click", target_player_id);
 
-    // app.send_message("tractor_beam", 
-    //                  {"target_player_id" : target_player_id},
-    //                  "group");
+    app.send_message("tractor_beam", 
+                     {"target_player_id" : target_player_id,
+                     "interaction_type": "player"},
+                     "group");
 
     app.selected_player.session_player = app.session.world_state.session_players[target_player_id];
     app.selected_player.selected_player_id = target_player_id;
@@ -290,10 +291,10 @@ start_send: function start_send()
     app.selected_player.interaction_type = "units";
     app.selected_player.interaction_amount = 0;
     
-    app.send_message("tractor_beam", 
-                    {"target_player_id": app.selected_player.selected_player_id,
-                     "interaction_type": app.selected_player.interaction_type},
-                     "group");
+    // app.send_message("tractor_beam", 
+    //                 {"target_player_id": app.selected_player.selected_player_id,
+    //                  "interaction_type": app.selected_player.interaction_type},
+    //                  "group");
 },
 
 /**
@@ -308,10 +309,10 @@ start_cash: function start_cash()
     app.selected_player.interaction_type = "cash";
     app.selected_player.interaction_amount = 0;
     
-    app.send_message("tractor_beam", 
-                    {"target_player_id": app.selected_player.selected_player_id,
-                     "interaction_type": app.selected_player.interaction_type},
-                     "group");
+    // app.send_message("tractor_beam", 
+    //                 {"target_player_id": app.selected_player.selected_player_id,
+    //                  "interaction_type": app.selected_player.interaction_type},
+    //                  "group");
 },
 
 /**
@@ -357,32 +358,25 @@ take_tractor_beam: function take_tractor_beam(message_data)
     if(message_data.status == "success")
     {
         let player_id = message_data.player_id;
-        let target_player_id = message_data.target_player_id;
-        let interaction_type = message_data.interaction_type;
+
+        let source_player = message_data.source_player;
+        let target_player = message_data.target_player;
+        
+        app.session.world_state.session_players[source_player.id].tractor_beam_target = source_player.tractor_beam_target;
     
-        app.session.world_state.session_players[player_id].tractor_beam_target = target_player_id;
+        app.session.world_state.session_players[source_player.id].frozen = source_player.frozen
+        app.session.world_state.session_players[target_player.id].frozen = target_player.frozen
     
-        app.session.world_state.session_players[player_id].frozen = true
-        app.session.world_state.session_players[target_player_id].frozen = true
-    
-        app.session.world_state.session_players[player_id].interaction = app.session.parameter_set.interaction_length;
-        app.session.world_state.session_players[target_player_id].interaction = app.session.parameter_set.interaction_length;
+        app.session.world_state.session_players[source_player.id].interaction = source_player.interaction;
+        app.session.world_state.session_players[target_player.id].interaction = target_player.interaction;
     
         if(app.is_subject)
         {
             if(player_id == app.session_player.id)
             {
-                app.interaction_start_modal.hide();
-
-                if(interaction_type == "units")
-                {
-                    app.interaction_modal.toggle();
-                    app.interaction_modal_open = true;
-                }
-
                 app.working = false;
             }
-            else if(target_player_id == app.session_player.id)
+            else if(target_player.id == app.session_player.id)
             {
                 app.working = false;
             }
@@ -629,20 +623,21 @@ setup_tractor_beam: function setup_tractor_beam(source_id, target)
 
     let source_player = app.session.world_state.session_players[source_id];
     let parameter_set_player = app.session.parameter_set.parameter_set_players[source_player.parameter_set_player_id];
-    
+    let world_state = app.session.world_state;
+
     let targetX = null;
     let targetY = null;
 
     if(target.type == "player")
     {
-        let target_player = app.session.world_state.session_players[target.id.toString()];
+        let target_player = world_state.session_players[target.id.toString()];
         targetX = target_player.current_location.x;
         targetY = target_player.current_location.y;
     }
     else if(target.type == "supplier")
     {
-        let target_supplier = app.session.world_state.session_suppliers[target.id.toString()];
-        let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[target.id.toString()];
+        let target_supplier = world_state.session_suppliers[target.id.toString()];
+        let parameter_set_supplier = parameter_set.parameter_set_suppliers[target.id.toString()];
         targetX = parameter_set_supplier.x;
         targetY = parameter_set_supplier.y;
     }
