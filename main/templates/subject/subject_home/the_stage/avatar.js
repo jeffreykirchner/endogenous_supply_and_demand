@@ -637,7 +637,7 @@ setup_tractor_beam: function setup_tractor_beam(source_id, target)
     else if(target.type == "supplier")
     {
         let target_supplier = world_state.session_suppliers[target.id.toString()];
-        let parameter_set_supplier = parameter_set.parameter_set_suppliers[target.id.toString()];
+        let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[target.id.toString()];
         targetX = parameter_set_supplier.x;
         targetY = parameter_set_supplier.y;
     }

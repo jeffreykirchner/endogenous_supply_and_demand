@@ -248,7 +248,8 @@ class TimerMixin():
                         tractor_beam_target = session_player["tractor_beam_target"]
 
                         #move good from the supplier to the player
-                        if tractor_beam_target["type"] == "supplier":
+                        if tractor_beam_target and \
+                           tractor_beam_target["type"] == "supplier":
                             session_supplier = self.world_state_local["session_suppliers"][str(tractor_beam_target["id"])]
                             parameter_set_supplier = self.parameter_set_local["parameter_set_suppliers"][str(tractor_beam_target["id"])]
 

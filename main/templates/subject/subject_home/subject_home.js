@@ -520,6 +520,14 @@ let app = Vue.createApp({
                 }
             }
 
+            //if iteraction for local player is over, close interaction modal
+            let local_player = app.session.world_state.session_players[app.session_player.id];
+            if(local_player.interaction == 0 && app.interaction_start_modal_open)
+            {
+                app.interaction_start_modal.hide();
+                app.interaction_start_modal_open = false;
+            }
+
             //update any notices on screen
             app.update_notices();
 
