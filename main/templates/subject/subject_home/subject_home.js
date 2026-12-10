@@ -82,7 +82,8 @@ let app = Vue.createApp({
                     selected_player : {
                         session_player:null,
                         parameter_set_player:null,
-                        interaction_amount:null,
+                        interaction_amount_inventory:null,
+                        interaction_amount_cash:null,
                     },
 
                     //forms
