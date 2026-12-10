@@ -7,11 +7,13 @@ from datetime import datetime, timedelta
 
 from django.utils.html import strip_tags
 
+from main.globals.validate_input import is_non_negative_float
 from main.models import SessionPlayer
 from main.models import Session
 from main.models import SessionEvent
 
 from main.globals import ExperimentPhase
+from main.globals import is_non_negative
 
 import main
 
@@ -376,37 +378,61 @@ class SubjectUpdatesMixin():
         try:
             player_id = self.session_players_local[event["player_key"]]["id"]
             source_player = self.world_state_local['session_players'][str(player_id)]
-            target_player_id = event["message_text"]["target_player_id"]
 
-            interaction_type =  event["message_text"]["interaction_type"]
-            interaction_amount =  event["message_text"]["interaction_amount"]
+            target_player_id = event["message_text"]["target_player_id"]
+            target_player = self.world_state_local['session_players'][str(target_player_id)]
+
+            interaction_amount_inventory =  event["message_text"]["interaction_amount_inventory"]
+            interaction_amount_cash =  event["message_text"]["interaction_amount_cash"]
         except:
             logger.warning(f"interaction: invalid data, {event['message_text']}")
             status = "fail"
-            error_message.append({"id":"interaction", "message": "Invalid data, try again."})
+            error_message = "Invalid data, try again."
 
         target_list = [player_id]
 
-        if not str(interaction_amount).isnumeric():
-            status = "fail"
-            error_message = "Invalid entry."
-        
+        #check if inventory amount, in cherries, is a non-negative integer
         if status == "success":
-            if interaction_amount <= 0:
+            if not is_non_negative(interaction_amount_inventory):
                 status = "fail"
-                error_message = "Invalid entry."
+                error_message = "Invalid Cherry amount."
+
+        #check if cash amount, in cents, is a non-negative integer
+        if status == "success":
+            if not is_non_negative(interaction_amount_cash):
+                status = "fail"
+                error_message = "Invalid Cash amount."
+
+        # check if both amounts are zero
+        if status == "success":
+            if interaction_amount_inventory <= 0 and \
+               interaction_amount_cash <= 0:
+                status = "fail"
+                error_message = "Both Cherry and Cash amounts cannot be zero."
+
+        # check if source player has an interaction in progress
+        if status == "success":
+            if source_player['interaction'] == 0:
+                status = "fail"
+                error_message = "You have an interaction in progress."
+
+        #check if target player has an interaction in progress
+        if status == "success":
+            if target_player['interaction'] == 0:
+                status = "fail"
+                error_message = "They have an interaction in progress."
+
+        #check source player has enough inventory
+        if status == "success":
+            if source_player["inventory"] < interaction_amount_inventory:
+                status = "fail"
+                error_message = "You do not have enough cherries."
 
         #check if on break
         if status == "success":
             if self.world_state_local["time_remaining"] > self.parameter_set_local["period_length"]:
                 status = "fail"
                 error_message = "No interactions on break."
-
-        if status == "success":
-            if interaction_type == 'take':
-                if source_player['interaction'] == 0:
-                    status = "fail"
-                    error_message = "No interaction in progress."
         
         result = {"source_player_id": player_id}
 
@@ -421,34 +447,19 @@ class SubjectUpdatesMixin():
             current_period = await session.aget_current_session_period()
             current_period_id = str(current_period.id)
 
-            if interaction_type == 'take':
-                #take from target
-                if target_player["inventory"] < interaction_amount:
-                    status = "fail"
-                    error_message = "They do not have enough cherries."
-                else:
-                    target_player["inventory"] -= interaction_amount
-                    source_player["inventory"] += interaction_amount
+            if interaction_amount_inventory > 0:
+                source_player["inventory"] -= interaction_amount_inventory
+                target_player["inventory"] += interaction_amount_inventory
 
-                    result["target_player_change"] = f"-{interaction_amount}"
-                    result["source_player_change"] = f"+{interaction_amount}"       
+            if interaction_amount_cash > 0:
+                source_player["earnings"] -= interaction_amount_cash
+                target_player["earnings"] += interaction_amount_cash
 
-                    current_period.summary_data[player_id_s]["interactions"][target_player_id_s]["cherries_i_took"] += interaction_amount    
-                    current_period.summary_data[target_player_id_s]["interactions"][player_id_s]["cherries_they_took"] += interaction_amount  
-            else:
-                #give to target
-                if source_player["inventory"] < interaction_amount:
-                    status = "fail"
-                    error_message = "You do not have enough cherries."
-                else:
-                    source_player["inventory"] -= interaction_amount
-                    target_player["inventory"] += interaction_amount
+            # result["source_player_change"] = f"-{interaction_amount_inventory}"
+            # result["target_player_change"] = f"+{interaction_amount_inventory}"
 
-                    result["source_player_change"] = f"-{interaction_amount}"
-                    result["target_player_change"] = f"+{interaction_amount}"
-
-                    current_period.summary_data[player_id_s]["interactions"][target_player_id_s]["cherries_i_sent"] += interaction_amount    
-                    current_period.summary_data[target_player_id_s]["interactions"][player_id_s]["cherries_they_sent"] += interaction_amount  
+            # current_period.summary_data[player_id_s]["interactions"][target_player_id_s]["cherries_i_sent"] += interaction_amount    
+            # current_period.summary_data[target_player_id_s]["interactions"][player_id_s]["cherries_they_sent"] += interaction_amount  
 
         result["status"] = status
         result["error_message"] = error_message
@@ -458,8 +469,12 @@ class SubjectUpdatesMixin():
             result["source_player_inventory"] = source_player["inventory"]
             result["target_player_inventory"] = target_player["inventory"]
 
-            result["period"] = current_period_id
-            result["direction"] = interaction_type
+            result["source_player_earnings"] = source_player["earnings"]
+            result["target_player_earnings"] = target_player["earnings"]
+
+            result["interaction_amount_inventory"] = interaction_amount_inventory
+            result["interaction_amount_cash"] = interaction_amount_cash
+
             result["target_player_id"] = target_player_id
 
             #clear status
@@ -469,10 +484,7 @@ class SubjectUpdatesMixin():
             source_player['frozen'] = False
             target_player['frozen'] = False
 
-            if interaction_type == 'take':
-                source_player["cool_down"] = self.parameter_set_local["cool_down_length"]
-                target_player["cool_down"] = self.parameter_set_local["cool_down_length"]
-
+            source_player["cool_down"] = self.parameter_set_local["cool_down_length"]
             source_player['tractor_beam_target'] = None
 
             await current_period.asave()

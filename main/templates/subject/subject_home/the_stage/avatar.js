@@ -258,19 +258,20 @@ subject_avatar_click: function subject_avatar_click(target_player_id)
         }
     }
 
-    // console.log("subject avatar click", target_player_id);
+    app.interaction_start_error = null;
 
-    app.send_message("tractor_beam", 
-                     {"target_player_id" : target_player_id,
-                     "interaction_type": "player"},
-                     "group");
-
-    app.selected_player.session_player = app.session.world_state.session_players[target_player_id];
-    app.selected_player.selected_player_id = target_player_id;
-    app.selected_player.parameter_set_player = app.get_parameter_set_player_from_player_id(target_player_id);
+    app.selected_player.target_player_id = target_player_id;
+    app.selected_player.parameter_set_player_id = app.get_parameter_set_player_from_player_id(target_player_id);
+    app.selected_player.interaction_amount_inventory = 0;
+    app.selected_player.interaction_amount_cash = 0;
 
     app.interaction_start_modal.toggle();
     app.interaction_start_modal_open = true;
+
+    app.send_message("tractor_beam", 
+                    {"target_player_id" : target_player_id,
+                    "interaction_type": "player"},
+                    "group");
 },
 
 /**
@@ -408,9 +409,9 @@ send_interaction: function send_interaction()
     {
         app.working = true;
         app.send_message("interaction", 
-                        {"target_player_id": app.selected_player.selected_player_id,
-                         "interaction_type": app.selected_player.interaction_type,
-                         "interaction_amount" : app.selected_player.interaction_amount,},
+                        {"target_player_id": app.selected_player.target_player_id,
+                         "interaction_amount_inventory": app.selected_player.interaction_amount_inventory,
+                         "interaction_amount_cash" : app.selected_player.interaction_amount_cash},
                          "group"); 
     } 
 },
@@ -424,7 +425,7 @@ take_interaction: function take_interaction(message_data)
     {
         if(message_data.source_player_id == app.session_player.id)
         {
-            app.interaction_error = message_data.error_message;
+            app.interaction_start_error = message_data.error_message;
             app.working = false;            
         }
     }
@@ -449,49 +450,60 @@ take_interaction: function take_interaction(message_data)
         source_player.interaction = 0;
         target_player.interaction = 0;
 
-        if(message_data.direction == "take")
-        {
-            source_player.cool_down = app.session.parameter_set.cool_down_length;
-            target_player.cool_down = app.session.parameter_set.cool_down_length;
-        }
+        source_player.cool_down = app.session.parameter_set.cool_down_length;
 
         //update inventory
         source_player.inventory = message_data.source_player_inventory;
         target_player.inventory = message_data.target_player_inventory;
+
+        //update cash
+        source_player.earnings = message_data.source_player_earnings;
+        target_player.earnings = message_data.target_player_earnings;
         
         pixi_avatars[source_player_id].inventory_label.text = source_player.inventory;
         pixi_avatars[target_player_id].inventory_label.text = target_player.inventory;
 
         //add transfer beam
-        if(message_data.direction == "send")
+        let elements = [];
+
+        if(message_data.interaction_amount_inventory > 0)
         {
-            let elements = [];
-            let element = {source_change: message_data.source_player_change,
-                           target_change: message_data.target_player_change, 
+            let element = { source_change: "-" + message_data.interaction_amount_inventory,
+                           target_change:  "+" + message_data.interaction_amount_inventory, 
                            texture:app.pixi_textures.sprite_sheet_2.textures["cherry_small.png"]}
             elements.push(element);
-            app.add_transfer_beam(source_player.current_location, 
-                                  target_player.current_location,
-                                  elements);
         }
-        else
+
+        if(message_data.interaction_amount_cash > 0)
         {
-            let elements = [];
-            let element = {source_change: message_data.target_player_change,
-                           target_change: message_data.source_player_change, 
-                           texture:app.pixi_textures.sprite_sheet_2.textures["cherry_small.png"]}
+            let element = { source_change: "-" + message_data.interaction_amount_cash,
+                           target_change:  "+" + message_data.interaction_amount_cash,
+                           texture:app.pixi_textures.cents_tex}
+
             elements.push(element);
-            app.add_transfer_beam(target_player.current_location, 
-                                  source_player.current_location,
-                                  elements);
         }
+
+        app.add_transfer_beam(source_player.current_location, 
+                                target_player.current_location,
+                                elements);
+       
 
         if(app.pixi_mode=="subject")
         {
+            //close modal if local player is source
             if(message_data.source_player_id == app.session_player.id)
             {
                 app.working = false;
-                app.interaction_modal.hide();
+                app.interaction_start_error = null;
+                app.interaction_start_modal.hide();
+            }
+
+            //update subject status overlay if either source or target is local player
+            if(source_player_id == app.session_player.id || target_player_id == app.session_player.id)
+            {
+                Vue.nextTick(() => {
+                    app.update_subject_status_overlay();
+                });
             }
         }
     }
@@ -523,7 +535,7 @@ cancel_interaction:function cancel_interaction()
 
     if(session_player.interaction == 0)
     {        
-        app.interaction_modal.hide();
+        app.interaction_start_modal.hide();
         return;
     }
 
@@ -558,7 +570,12 @@ take_cancel_interaction: function take_cancel_interaction(message_data)
             if(source_player_id == app.session_player.id)
             {
                 app.working = false;
-                app.interaction_modal.hide();
+                app.interaction_start_modal.hide();
+
+                app.target_player_id = null;
+                app.parameter_set_player_id = null;
+                app.interaction_amount_inventory = null;
+                app.interaction_amount_cash = null;
             }
         }
     }

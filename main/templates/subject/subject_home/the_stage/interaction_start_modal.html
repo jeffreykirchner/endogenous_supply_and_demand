@@ -18,13 +18,12 @@
                         <i class="far fa-question-circle"></i> 
                     </button>
                 </span>
-            </div>
-            <div class="modal-body" v-if="selected_player.session_player">
-                
+            </div>-
+            <div class="modal-body" v-if="selected_player">
                 
                 <div class="row">
                     <div class="col text-center">
-                        Send <i class="fas fa-arrow-right"></i> cherries to [[selected_player.parameter_set_player.id_label]]
+                        Send <i class="fas fa-arrow-right"></i> cherries to [[selected_player.id_label]]
                     </div>
                 </div>
 
@@ -43,7 +42,7 @@
 
                 <div class="row">
                     <div class="col text-center">
-                        Send <i class="fas fa-arrow-right"></i> cents (¢) to [[selected_player.parameter_set_player.id_label]]
+                        Send <i class="fas fa-arrow-right"></i> cents (¢) to [[selected_player.id_label]]
                     </div>
                 </div>
 
@@ -62,39 +61,42 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button"
-                        class="btn btn-outline-primary mr-2"
-                        v-on:click = "cancel_interaction()"
-                        id = "id_cancel_interaction_button"
-                        title="Cancel Interaction"                       
-                        v-bind:disabled="reconnecting || working">
-                    Cancel <i class="fas fa-ban"></i>
-                </button>
                 
-                <button type="button"
-                        class="btn btn-outline-primary"
-                        v-on:click = "send_interaction()"
-                        id = "id_submit_interaction_button"
-                        title="Submit Interaction"                       
-                        v-bind:disabled="reconnecting || working">
-                    <span v-if="selected_player.interaction_type=='send'">
-                        Send
-                    </span>
-                    <span v-if="selected_player.interaction_type=='take'">
-                        Take
-                    </span>
+                <div class="row mt-2 justify-content-center">
+                    <div class="col"> 
+                        <button type="button"
+                                class="btn btn-outline-primary mr-2"
+                                v-on:click = "cancel_interaction()"
+                                id = "id_cancel_interaction_button"
+                                title="Cancel Interaction"                       
+                                v-bind:disabled="reconnecting || working">
+                            Cancel <i class="fas fa-ban"></i>
+                        </button>
+                    </div>
+                    <div class="col"> 
+                        
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                v-on:click = "send_interaction()"
+                                id = "id_submit_interaction_button"
+                                title="Submit Interaction"                       
+                                v-bind:disabled="reconnecting || working">
 
-                    <i class="fas fa-sign-in-alt"></i>
-                </button>
-
-            </div>
-
-            <div class="row mt-2 mb-2 fw-bold" v-if="interaction_error">
-                <div class="col text-center">                  
-                    Error: [[interaction_error]]  
+                                Send <i class="fas fa-sign-in-alt"></i>
+                            
+                        </button>
+                    </div>
                 </div>
+
+                <div class="row mt-2 mb-2 fw-bold" v-if="interaction_error">
+                    <div class="col text-center">                  
+                        Error: [[interaction_error]]  
+                    </div>
+                </div>
+
             </div>
-        </div>
+
+            
         </div>
     </div>
 </div>

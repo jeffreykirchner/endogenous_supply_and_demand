@@ -21,10 +21,11 @@ setup_pixi: function setup_pixi(){
     PIXI.Assets.add({alias:'safe_open_tex', src:'{% static "safe_open.png"%}'});
     PIXI.Assets.add({alias:'safe_closed_tex', src:'{% static "safe_closed.png"%}'});
     PIXI.Assets.add({alias:'cherry_tex', src:'{% static "cherry.png"%}'});
+    PIXI.Assets.add({alias:'cents_tex', src:'{% static "cents.png"%}'});
 
     const textures_promise = PIXI.Assets.load(['sprite_sheet', 'bg_tex', 'sprite_sheet_2', 'grass_tex', 'water_tex',
                                                'wall_tex', 'barrier_tex', 'bridge_tex', 'dash_tex', 'help_tex', 
-                                               'safe_open_tex', 'safe_closed_tex', 'cherry_tex']);
+                                               'safe_open_tex', 'safe_closed_tex', 'cherry_tex', 'cents_tex']);
 
     textures_promise.then((textures) => {
         app.setup_pixi_sheets(textures);
