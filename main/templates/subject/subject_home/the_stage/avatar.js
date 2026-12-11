@@ -261,7 +261,7 @@ subject_avatar_click: function subject_avatar_click(target_player_id)
     app.interaction_start_error = null;
 
     app.selected_player.target_player_id = target_player_id;
-    app.selected_player.parameter_set_player_id = app.get_parameter_set_player_from_player_id(target_player_id);
+    app.selected_player.parameter_set_player = app.get_parameter_set_player_from_player_id(target_player_id);
     app.selected_player.interaction_amount_inventory = 0;
     app.selected_player.interaction_amount_cash = 0;
 

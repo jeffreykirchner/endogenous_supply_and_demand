@@ -81,7 +81,7 @@ let app = Vue.createApp({
                     //selected avatar
                     selected_player : {
                         target_player_id:null,
-                        parameter_set_player_id:null,
+                        parameter_set_player:null,
                         interaction_amount_inventory:null,
                         interaction_amount_cash:null,
                     },

@@ -1,4 +1,5 @@
 {% load crispy_forms_tags %}
+{% load static %}
 <!--interaction start Modal -->
 <div class="modal fade " 
      id="interaction_start_modal" 
@@ -10,62 +11,62 @@
 
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
-            <div class="modal-header fw-bold">
-                Interaction
+            <div class="modal-header fw-bold" v-if="selected_player.parameter_set_player">
+                Send to [[selected_player.parameter_set_player.id_label]]
 
                 <span class="float-end">
                     <button type="button" class="btn btn-link" title="Show Help" v-on:click="send_load_help_doc_subject('subject_interaction_start')">
                         <i class="far fa-question-circle"></i> 
                     </button>
                 </span>
-            </div>-
-            <div class="modal-body" v-if="selected_player">
-                
-                <div class="row">
-                    <div class="col text-center">
-                        Send <i class="fas fa-arrow-right"></i> cherries to [[selected_player.id_label]]
-                    </div>
-                </div>
-
-                <div class="row mt-4 ">                   
-                    <div class="row justify-content-center">
-                        <div class="col-5 me-0 pe-1">
-                            <input type="number" 
-                                class="form-control form-control-lg fw-bold"
-                                v-model="selected_player.interaction_amount_inventory"
-                                min="0"
-                                max="999"
-                                step="1">    
-                        </div>
-                    </div>                   
-                </div>
-
-                <div class="row">
-                    <div class="col text-center">
-                        Send <i class="fas fa-arrow-right"></i> cents (¢) to [[selected_player.id_label]]
-                    </div>
-                </div>
-
-                <div class="row mt-4 ">                   
-                    <div class="row justify-content-center">
-                        <div class="col-5 me-0 pe-1">
-                            <input type="number" 
-                                class="form-control form-control-lg fw-bold"
-                                v-model="selected_player.interaction_amount_cash"
-                                min="0"
-                                max="999"
-                                step="1">    
-                        </div>
-                    </div>                   
-                </div>
             </div>
+            <div class="modal-body">
 
-            <div class="modal-footer">
+
                 
-                <div class="row mt-2 justify-content-center">
-                    <div class="col"> 
+                <div class="row mt-4 justify-content-center">                   
+                    <div class="col-7 me-1 pe-1 text-end">
+                        <input type="number" 
+                            class="form-control form-control-lg fw-bold w-auto ms-auto"
+                            style="text-align:center;"
+                            v-model="selected_player.interaction_amount_inventory"
+                            min="0"
+                            max="25"
+                            step="1">    
+                    </div>
+  
+                    <div class="col ms-0 ps-0">
+                        <img src="{% static 'cherry.png' %}" 
+                                class="img-fluid"
+                                style="max-width: 50px;"
+                                alt="cherry" 
+                                title="cherry">
+                    </div>
+                </div>
+
+                <div class="row mt-4 justify-content-center mb-4">                   
+                    <div class="col-7 me-1 pe-1 text-end">
+                        <input type="number" 
+                            class="form-control form-control-lg fw-bold w-auto ms-auto"
+                            v-model="selected_player.interaction_amount_cash"
+                            style="text-align:center;"
+                            min="0"
+                            max="100"
+                            step="1">    
+                    </div>
+                    <div class="col ms-0 ps-0">
+                        <img src="{% static 'cents.png' %}" 
+                                class="img-fluid" 
+                                style="max-height: 40px;"
+                                alt="cents" 
+                                title="cents">
+                    </div>                   
+                </div>
+
+                <div class="row mt-4 justify-content-center">
+                    <div class="col text-end me-1 pe-1"> 
                         <button type="button"
-                                class="btn btn-outline-primary mr-2"
+                                class="btn btn-outline-danger"
                                 v-on:click = "cancel_interaction()"
                                 id = "id_cancel_interaction_button"
                                 title="Cancel Interaction"                       
@@ -73,13 +74,13 @@
                             Cancel <i class="fas fa-ban"></i>
                         </button>
                     </div>
-                    <div class="col"> 
-                        
+                    
+                    <div class="col text-start me-1 pe-1"> 
                         <button type="button"
                                 class="btn btn-outline-primary"
                                 v-on:click = "send_interaction()"
                                 id = "id_submit_interaction_button"
-                                title="Submit Interaction"                       
+                                title="Send Selected Amounts"                       
                                 v-bind:disabled="reconnecting || working">
 
                                 Send <i class="fas fa-sign-in-alt"></i>
@@ -88,15 +89,12 @@
                     </div>
                 </div>
 
-                <div class="row mt-2 mb-2 fw-bold" v-if="interaction_error">
+                <div class="row mt-4 mb-2 fw-bold" v-if="interaction_start_error">
                     <div class="col text-center">                  
-                        Error: [[interaction_error]]  
+                        Error: [[interaction_start_error]]  
                     </div>
                 </div>
-
             </div>
-
-            
         </div>
     </div>
 </div>

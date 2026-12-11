@@ -428,6 +428,12 @@ class SubjectUpdatesMixin():
                 status = "fail"
                 error_message = "You do not have enough cherries."
 
+        #check source player has enough cash
+        if status == "success":
+            if source_player["earnings"] < interaction_amount_cash:
+                status = "fail"
+                error_message = "You do not have enough cash."
+
         #check if on break
         if status == "success":
             if self.world_state_local["time_remaining"] > self.parameter_set_local["period_length"]:
