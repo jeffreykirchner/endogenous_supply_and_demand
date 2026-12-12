@@ -56,22 +56,33 @@ setup_pixi_subjects: function setup_pixi_subjects(){
         status_label.anchor.set(0.5);
         status_label.visible = false;
 
+        //show open safe graphic if player has opened a safe, above status label
+        let open_safe_graphic = PIXI.Sprite.from(app.pixi_textures["safe_open_tex"]);
+        open_safe_graphic.anchor.set(0.5);
+        open_safe_graphic.scale.set(0.4);
+        open_safe_graphic.alpha = 0.7;
+        open_safe_graphic.visible = false;
+
         avatar_container.addChild(gear_sprite);
         avatar_container.addChild(face_sprite);
         avatar_container.addChild(id_label);
         avatar_container.addChild(token_graphic);
         avatar_container.addChild(inventory_label);
         avatar_container.addChild(status_label);
+        avatar_container.addChild(open_safe_graphic);
         
         face_sprite.position.set(0, -avatar_container.height * 0.03);
         id_label.position.set(0, -avatar_container.height * 0.2);
         token_graphic.position.set(-2, +avatar_container.height * 0.18);
         inventory_label.position.set(2, +avatar_container.height * 0.18);
-        status_label.position.set(0, -avatar_container.height/2 + 30);
+        status_label.position.set(0, +avatar_container.height/2 - 30);
+        open_safe_graphic.position.set(0, -avatar_container.height/2+10);
+
 
         pixi_avatars[i].status_label = status_label;
         pixi_avatars[i].gear_sprite = gear_sprite;
         pixi_avatars[i].inventory_label = inventory_label;
+        pixi_avatars[i].open_safe_graphic = open_safe_graphic;
 
         avatar_container.scale.set(app.session.parameter_set.avatar_scale);
 
@@ -246,16 +257,46 @@ subject_avatar_click: function subject_avatar_click(target_player_id)
 {
     if(target_player_id == app.session_player.id) return;
 
+    let local_player = app.session.world_state.session_players[app.session_player.id];
+    let target_player = app.session.world_state.session_players[target_player_id];
+
     if(app.session.world_state.current_experiment_phase == 'Instructions')
     {
-        if(app.session_player.current_instruction == app.instructions.action_page_2)
-        {
-            if(app.session_player.current_instruction_complete < app.instructions.action_page_2)
-            {
-                app.session_player.current_instruction_complete = app.instructions.action_page_2;
-                app.send_current_instruction_complete();
-            }
-        }
+        // if(app.session_player.current_instruction == app.instructions.action_page_2)
+        // {
+        //     if(app.session_player.current_instruction_complete < app.instructions.action_page_2)
+        //     {
+        //         app.session_player.current_instruction_complete = app.instructions.action_page_2;
+        //         app.send_current_instruction_complete();
+        //     }
+        // }
+    }
+
+    //check that both the local player and the target player are in the interaction zone
+    if(!app.check_in_interaction_zone(local_player.current_location))
+    {
+        app.add_text_emitters("You are not in the interaction zone.", 
+                        local_player.current_location.x, 
+                        local_player.current_location.y,
+                        local_player.current_location.x,
+                        local_player.current_location.y-100,
+                        0xFFFFFF,
+                        28,
+                        null);
+        return;
+    }
+
+    if(!app.check_in_interaction_zone(target_player.current_location))
+    {
+        app.add_text_emitters("The target avatar is not in the interaction zone.", 
+                        target_player.current_location.x, 
+                        target_player.current_location.y,
+                        target_player.current_location.x,
+                        target_player.current_location.y-100,
+                        0xFFFFFF,
+                        28,
+                        null);
+        return;
     }
 
     app.interaction_start_error = null;
@@ -345,7 +386,19 @@ update_player_inventory: function update_player_inventory()
     for(const i in app.session.session_players_order)
     {
         const player_id = app.session.session_players_order[i];
-        pixi_avatars[player_id].inventory_label.text = app.session.world_state.session_players[player_id].inventory;
+        let session_player = app.session.world_state.session_players[player_id];
+
+        pixi_avatars[player_id].inventory_label.text = session_player.inventory;
+
+        //if subject has opened a safe, show the open safe graphic
+        if(session_player.good_id.length > 0)
+        {
+            pixi_avatars[player_id].open_safe_graphic.visible = true;
+        }
+        else
+        {
+            pixi_avatars[player_id].open_safe_graphic.visible = false;
+        }
     }
 },
 

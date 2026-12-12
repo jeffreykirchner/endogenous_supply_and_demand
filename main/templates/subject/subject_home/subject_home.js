@@ -476,6 +476,7 @@ let app = Vue.createApp({
                 session_player_state.cool_down = session_player.cool_down;
                 session_player_state.tractor_beam_target = session_player.tractor_beam_target;
                 session_player_state.inventory = session_player.inventory;
+                session_player_state.good_id = session_player.good_id;
                 session_player_state.earnings = session_player.earnings;
 
                 if(message_data.period_is_over)

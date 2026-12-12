@@ -60,3 +60,29 @@ check_ground_intersection: function check_ground_intersection(rect1)
 
     return false;
 },
+
+/**
+ * check if point is over a groud object called "Interaction Zone" in its info
+ */
+check_in_interaction_zone: function check_in_interaction_zone(point)
+{
+    for(let i in app.session.parameter_set.parameter_set_grounds)
+    {
+        let temp_ground = app.session.parameter_set.parameter_set_grounds[i];
+
+        if(temp_ground.info == "Interaction Zone")
+        {
+            let rect2={x:temp_ground.x,
+                       y:temp_ground.y,
+                       width:temp_ground.width,
+                       height:temp_ground.height};
+
+            if(app.check_point_in_rectagle(point, rect2))
+            {  
+                return true;
+            }
+        }
+    }
+
+    return false;
+},
