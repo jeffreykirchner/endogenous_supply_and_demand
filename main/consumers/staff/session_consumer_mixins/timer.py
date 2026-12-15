@@ -208,6 +208,13 @@ class TimerMixin():
                         session_supplier["status"] = "closed"
                         session_supplier["current_working_player"] = None
 
+                    #reset consumer status
+                    for i in self.world_state_local["session_consumers"]:
+                        session_consumer = self.world_state_local["session_consumers"][i]
+
+                        session_consumer["status"] = "open"
+                        session_consumer["current_working_player"] = None
+
                     await current_period.asave()
 
         if send_update:
@@ -231,6 +238,7 @@ class TimerMixin():
 
             session_player_status = {}
             session_supplier_status = {}
+            session_consumer_status = {}
             session_player_supplier_transfers = []
             session_player_consumer_transfers = []
 
@@ -295,14 +303,23 @@ class TimerMixin():
                                             "current_location" : session_player["current_location"],
                                             "target_location" : session_player["target_location"]}
 
+            #session supplier status
             for s in self.world_state_local["session_suppliers"]:
                 session_supplier = self.world_state_local["session_suppliers"][s]
 
                 session_supplier_status[s] = {"status": session_supplier["status"],
                                               "current_working_player": session_supplier["current_working_player"]}
+
+            #session consumer status
+            for c in self.world_state_local["session_consumers"]:
+                session_consumer = self.world_state_local["session_consumers"][c]
+
+                session_consumer_status[c] = {"status": session_consumer["status"],
+                                              "current_working_player": session_consumer["current_working_player"]}   
             
             result["session_player_status"] = session_player_status
             result["session_supplier_status"] = session_supplier_status
+            result["session_consumer_status"] = session_consumer_status
             result["session_player_supplier_transfers"] = session_player_supplier_transfers
             result["session_player_consumer_transfers"] = session_player_consumer_transfers
 

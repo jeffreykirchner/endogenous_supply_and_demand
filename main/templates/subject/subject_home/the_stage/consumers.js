@@ -84,9 +84,10 @@ update_pixi_consumers: function update_pixi_consumers()
         let session_consumer = world_state.session_consumers[session_consumer_id];
         let parameter_set_consumer = app.session.parameter_set.parameter_set_consumers[session_consumer_id];
 
+        pixi_consumers[session_consumer_id].value_label.text = `Value: ${parameter_set_consumer.value.toString()}¢`;
         if(session_consumer.status == "bought")
         {
-            pixi_consumers[session_consumer_id].value_label.text = `Value: ${parameter_set_consumer.value.toString()}¢ (done)`;
+             pixi_consumers[session_consumer_id].value_label.text += ` (bought)`;
         }
     }
 },

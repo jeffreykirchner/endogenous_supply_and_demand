@@ -429,6 +429,16 @@ let app = Vue.createApp({
                     pixi_suppliers[s].supplier_open_sprite.visible = false;
                 }
 
+                //update consumer status
+                for(let c in world_state.session_consumers)
+                {
+                    let session_consumer = message_data.session_consumer_status[c];
+                    let session_consumer_state = world_state.session_consumers[c];
+
+                    session_consumer_state.status = session_consumer.status;
+                    session_consumer_state.current_working_player = session_consumer.current_working_player;
+                }
+
                 app.update_player_inventory();              
                 app.take_update_earnings(message_data.earnings);  
             }
