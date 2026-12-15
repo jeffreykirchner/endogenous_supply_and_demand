@@ -673,14 +673,22 @@ class SubjectUpdatesMixin():
         session_player = self.world_state_local["session_players"][str(player_id)]
 
         # check if safe is already being opened
-        if session_supplier["status"] == "opening":
-            status = "fail"
-            error_message = "The safe is already being opened."
+        if status == "success":
+            if session_supplier["status"] == "opening":
+                status = "fail"
+                error_message = "The safe is already being opened."
 
         #check if safe is already open
-        if session_supplier["status"] == "open":
-            status = "fail"
-            error_message = "The safe is already open."
+        if status == "success":
+            if session_supplier["status"] == "open":
+                status = "fail"
+                error_message = "The safe is already open."
+
+        #check if session player has sold to consumer (they cannot open a safe if they have sold to a consumer)
+        if status == "success":
+            if len(session_player["consumer_id"]) > 0:
+                status = "fail"
+                error_message = "You sold to a consumer this period and cannot open a safe."
 
         #start opening the safe
         if status == "success":

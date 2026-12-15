@@ -137,6 +137,7 @@ take_update_consumer_sale: function take_update_consumer_sale(message_data)
         session_player.interaction = message_data.session_player.interaction;
 
         app.update_pixi_consumers();
+        app.update_player_inventory();
     }
     else
     {
@@ -175,6 +176,7 @@ take_update_consumer_sale_complete : function take_update_consumer_sale_complete
     // session_consumer.time_remaining = message_data.session_consumer.time_remaining;
 
     session_player.inventory = message_data.session_player.inventory;
+    session_player.consumer_id = message_data.session_player.consumer_id;
 
     let consumer_location = {x:parameter_set_consumer.x, 
                              y:parameter_set_consumer.y};

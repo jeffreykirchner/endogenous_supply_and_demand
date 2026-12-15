@@ -56,12 +56,19 @@ setup_pixi_subjects: function setup_pixi_subjects(){
         status_label.anchor.set(0.5);
         status_label.visible = false;
 
-        //show open safe graphic if player has opened a safe, above status label
-        let open_safe_graphic = PIXI.Sprite.from(app.pixi_textures["safe_open_tex"]);
-        open_safe_graphic.anchor.set(0.5);
-        open_safe_graphic.scale.set(0.4);
-        open_safe_graphic.alpha = 0.7;
-        open_safe_graphic.visible = false;
+        //show closed safe graphic if player has opened a safe, above status label
+        let closed_safe_graphic = PIXI.Sprite.from(app.pixi_textures["safe_closed_tex"]);
+        closed_safe_graphic.anchor.set(0.5);
+        closed_safe_graphic.scale.set(0.4);
+        closed_safe_graphic.alpha = 0.7;
+        closed_safe_graphic.visible = false;
+
+        //show consumer graphic if player has sold to a consumer, above status label
+        let consumer_graphic = PIXI.Sprite.from(app.pixi_textures["consumer_tex"]);
+        consumer_graphic.anchor.set(0.5);
+        consumer_graphic.scale.set(0.4);
+        consumer_graphic.alpha = 0.7;
+        consumer_graphic.visible = false;
 
         avatar_container.addChild(gear_sprite);
         avatar_container.addChild(face_sprite);
@@ -69,20 +76,23 @@ setup_pixi_subjects: function setup_pixi_subjects(){
         avatar_container.addChild(token_graphic);
         avatar_container.addChild(inventory_label);
         avatar_container.addChild(status_label);
-        avatar_container.addChild(open_safe_graphic);
+        avatar_container.addChild(closed_safe_graphic);
+        avatar_container.addChild(consumer_graphic);
         
         face_sprite.position.set(0, -avatar_container.height * 0.03);
         id_label.position.set(0, -avatar_container.height * 0.2);
         token_graphic.position.set(-2, +avatar_container.height * 0.18);
         inventory_label.position.set(2, +avatar_container.height * 0.18);
         status_label.position.set(0, +avatar_container.height/2 - 30);
-        open_safe_graphic.position.set(0, -avatar_container.height/2+10);
+        closed_safe_graphic.position.set(0, -avatar_container.height/2+10);
+        consumer_graphic.position.set(0, -avatar_container.height/2+10);
 
 
         pixi_avatars[i].status_label = status_label;
         pixi_avatars[i].gear_sprite = gear_sprite;
         pixi_avatars[i].inventory_label = inventory_label;
-        pixi_avatars[i].open_safe_graphic = open_safe_graphic;
+        pixi_avatars[i].closed_safe_graphic = closed_safe_graphic;
+        pixi_avatars[i].consumer_graphic = consumer_graphic;
 
         avatar_container.scale.set(app.session.parameter_set.avatar_scale);
 
@@ -393,11 +403,21 @@ update_player_inventory: function update_player_inventory()
         //if subject has opened a safe, show the open safe graphic
         if(session_player.good_id.length > 0)
         {
-            pixi_avatars[player_id].open_safe_graphic.visible = true;
+            pixi_avatars[player_id].closed_safe_graphic.visible = true;
         }
         else
         {
-            pixi_avatars[player_id].open_safe_graphic.visible = false;
+            pixi_avatars[player_id].closed_safe_graphic.visible = false;
+        }
+
+        //if subject has sold to a consumer, show the consumer graphic
+        if(session_player.consumer_id.length > 0)
+        {
+            pixi_avatars[player_id].consumer_graphic.visible = true;
+        }
+        else
+        {
+            pixi_avatars[player_id].consumer_graphic.visible = false;
         }
     }
 },

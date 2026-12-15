@@ -184,6 +184,7 @@ class TimerMixin():
                         session_player["cool_down"] = 0
                         session_player["inventory"] = 0
                         session_player["good_id"] = []
+                        session_player["consumer_id"] = []
                         session_player["current_location"] = {"x" : parameter_set_player["start_x"], 
                                                               "y" : parameter_set_player["start_y"]}
                         session_player["target_location"] = {"x" : parameter_set_player["start_x"] + 0.1, 
@@ -282,6 +283,7 @@ class TimerMixin():
 
                                 session_player["inventory"] -= 1
                                 session_player["earnings"] += parameter_set_consumer["value"]
+                                session_player["consumer_id"].append(tractor_beam_target["id"])
                                 
                                 session_player_consumer_transfers.append({"session_player_id": p,
                                                                           "session_player": session_player,
@@ -299,6 +301,7 @@ class TimerMixin():
                                             "tractor_beam_target" : session_player["tractor_beam_target"],
                                             "inventory" : session_player["inventory"],
                                             "good_id" : session_player["good_id"],
+                                            "consumer_id" : session_player["consumer_id"],
                                             "earnings" : session_player["earnings"],
                                             "current_location" : session_player["current_location"],
                                             "target_location" : session_player["target_location"]}
