@@ -200,7 +200,7 @@ take_update_supplier_open_complete: function take_update_supplier_open_complete(
     app.add_transfer_beam(supplier_location, 
                           session_player.current_location,
                           elements,
-                          false,
+                          true,
                           true);
 
     app.update_player_inventory();

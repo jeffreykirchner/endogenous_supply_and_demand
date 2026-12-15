@@ -537,7 +537,7 @@ take_interaction: function take_interaction(message_data)
         }
 
         app.add_transfer_beam(source_player.current_location, 
-                                target_player.current_location,
+                              target_player.current_location,
                                 elements);
        
 
@@ -710,6 +710,13 @@ setup_tractor_beam: function setup_tractor_beam(source_id, target)
         let parameter_set_supplier = app.session.parameter_set.parameter_set_suppliers[target.id.toString()];
         targetX = parameter_set_supplier.x;
         targetY = parameter_set_supplier.y;
+    }
+    else if(target.type == "consumer")
+    {
+        let target_consumer = world_state.session_consumers[target.id.toString()];
+        let parameter_set_consumer = app.session.parameter_set.parameter_set_consumers[target.id.toString()];
+        targetX = parameter_set_consumer.x;
+        targetY = parameter_set_consumer.y;
     }
 
     let myX = source_player.current_location.x;

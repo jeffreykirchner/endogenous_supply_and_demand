@@ -225,7 +225,7 @@ class Session(models.Model):
         for i in self.parameter_set.parameter_set_consumers.all():
             v={}
             v["parameter_set_consumer_id"] = i.id
-            v["inventory"] = 0
+            v["status"] = "open"
             v["current_working_player"] = None
             v["time_remaining"] = 0
             

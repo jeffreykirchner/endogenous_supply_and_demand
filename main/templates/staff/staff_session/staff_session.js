@@ -231,6 +231,9 @@ let app = Vue.createApp({
                 case "update_supplier_open_complete":
                     app.take_update_supplier_open_complete(message_data);
                     break;
+                case "update_consumer_sale":
+                    app.take_update_consumer_sale(message_data);
+                    break;
             }
             app.working = false;
             app.process_the_feed(message_type, message_data);
@@ -413,6 +416,19 @@ let app = Vue.createApp({
             //update player earnings and inventory if period has changed
             if(message_data.period_is_over)
             {
+                //update supplier status
+                for(let s in world_state.session_suppliers)
+                {
+                    let session_supplier = message_data.session_supplier_status[s];
+                    let session_supplier_state = world_state.session_suppliers[s];
+                    
+                    session_supplier_state.status = session_supplier.status;
+                    session_supplier_state.current_working_player = session_supplier.current_working_player;
+
+                    pixi_suppliers[s].supplier_closed_sprite.visible = true;
+                    pixi_suppliers[s].supplier_open_sprite.visible = false;
+                }
+
                 app.update_player_inventory();              
                 app.take_update_earnings(message_data.earnings);  
             }
@@ -421,10 +437,21 @@ let app = Vue.createApp({
             for(let p in message_data.session_player_status)
             {
                 let session_player = message_data.session_player_status[p];
-                app.session.world_state.session_players[p].interaction = session_player.interaction;
-                app.session.world_state.session_players[p].frozen = session_player.frozen;
-                app.session.world_state.session_players[p].cool_down = session_player.cool_down;
-                app.session.world_state.session_players[p].tractor_beam_target = session_player.tractor_beam_target;
+                let session_player_state = app.session.world_state.session_players[p];
+
+                session_player_state.interaction = session_player.interaction;
+                session_player_state.frozen = session_player.frozen;
+                session_player_state.cool_down = session_player.cool_down;
+                session_player_state.tractor_beam_target = session_player.tractor_beam_target;
+                session_player_state.inventory = session_player.inventory;
+                session_player_state.good_id = session_player.good_id;
+                session_player_state.earnings = session_player.earnings;
+
+                if(message_data.period_is_over)
+                {
+                    session_player_state.current_location = session_player.current_location;
+                    session_player_state.target_location = session_player.target_location;
+                }
             }
 
             //update player location
@@ -437,6 +464,20 @@ let app = Vue.createApp({
                     app.session.world_state.session_players[p].current_location = server_location;
                 }
             }
+
+            //update supplier transfers
+            for(let s in message_data.session_player_supplier_transfers)
+            {
+                app.take_update_supplier_open_complete(message_data.session_player_supplier_transfers[s]);
+            }
+
+            //update consumer transfers
+            for(let c in message_data.session_player_consumer_transfers)
+            {
+                app.take_update_consumer_sale_complete(message_data.session_player_consumer_transfers[c]);
+            }
+
+            app.update_pixi_consumers();
 
             //update barriers
             app.update_barriers();
@@ -468,6 +509,7 @@ let app = Vue.createApp({
         {%include "subject/subject_home/the_stage/ground.js"%}        
         {%include "js/help_doc.js"%}
         {%include "subject/subject_home/the_stage/suppliers.js"%}
+        {%include "subject/subject_home/the_stage/consumers.js"%}
     
         /** clear form error messages
         */

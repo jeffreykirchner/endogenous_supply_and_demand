@@ -217,6 +217,9 @@ let app = Vue.createApp({
                 case "update_supplier_open_complete":
                     app.take_update_supplier_open_complete(message_data);
                     break;
+                case "update_consumer_sale":
+                    app.take_update_consumer_sale(message_data);
+                    break;
             }
 
             app.first_load_done = true;
@@ -508,6 +511,14 @@ let app = Vue.createApp({
                 app.take_update_supplier_open_complete(message_data.session_player_supplier_transfers[s]);
             }
 
+            //update consumer transfers
+            for(let c in message_data.session_player_consumer_transfers)
+            {
+                app.take_update_consumer_sale_complete(message_data.session_player_consumer_transfers[c]);
+            }
+
+            app.update_pixi_consumers();
+
             //add notices
             for(let i in app.session.parameter_set.parameter_set_notices)
             {
@@ -639,6 +650,7 @@ let app = Vue.createApp({
         {%include "subject/subject_home/the_stage/chat_gpt.js"%}
         {%include "subject/subject_home/the_stage/help_doc_buttons.js"%}
         {%include "subject/subject_home/the_stage/suppliers.js"%}
+        {%include "subject/subject_home/the_stage/consumers.js"%}
 
         /** clear form error messages
         */

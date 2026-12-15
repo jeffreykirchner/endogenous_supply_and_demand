@@ -730,6 +730,102 @@ class SubjectUpdatesMixin():
         await self.send_message(message_to_self=event_data, message_to_group=None,
                                 message_type=event['type'], send_to_client=True, 
                                 send_to_group=False)
+
+    async def consumer_sale(self, event):
+        '''
+        a subject sells to a consumer from subject screen
+        '''
+
+        logger = logging.getLogger(__name__)
+        
+        status = "success"
+        error_message = ""
+
+        event_data =  event["message_text"]
+        player_id = self.session_players_local[event["player_key"]]["id"]
+        world_state = self.world_state_local
+
+        session_consumer_id = event_data.get("session_consumer_id", None)
+        session_consumer = self.world_state_local["session_consumers"][str(session_consumer_id)]
+        parameter_set_consumer = self.parameter_set_local["parameter_set_consumers"][str(session_consumer["parameter_set_consumer_id"])]
+
+        session_player = self.world_state_local["session_players"][str(player_id)]
+
+        # check if consumer is already buying from another player
+        if status == "success":
+            if session_consumer["status"] == "buying":
+                status = "fail"
+                error_message = "The consumer is already in a transaction."
+
+        #check if the consumer has already purchased this period
+        if status == "success":
+            if session_consumer["status"] == "bought":
+                status = "fail"
+                error_message = "The consumer has already purchased this period."
+
+        #check if session player has opened a safe this period (they cannot to sell to a consumer if they have opened a safe)
+        if status == "success":
+            if len(session_player["good_id"]) > 0:
+                status = "fail"
+                error_message = "You opened a safe this period and cannot sell to a consumer."
+
+        #check if session player has enough inventory to sell
+        if status == "success":
+            if session_player["inventory"] == 0:
+                status = "fail"
+                error_message = "You do not have any cherries to sell."
+
+
+        #start the transaction with the consumer
+        if status == "success":
+            session_consumer["status"] = "selling"
+            session_consumer["current_working_player_id"] = player_id
+            session_consumer["time_remaining"] = parameter_set_consumer["transfer_length"]
+
+            session_player["frozen"] = True
+            session_player["tractor_beam_target"] = {"type":"consumer", "id":session_consumer_id}
+            session_player["current_location"] = event_data["current_location"]
+            session_player["target_location"] = event_data["target_location"]
+            session_player["interaction"] = parameter_set_consumer["transfer_length"]
+
+        result = {"session_player_id" : player_id,
+                  "session_player" : session_player,
+                  "session_consumer_id" : session_consumer_id,
+                  "session_consumer" : session_consumer,
+                  "error_message" : error_message,
+                  "status" : status}
+
+
+        if status == "success":
+            await self.store_world_state()
+
+            self.session_events.append(SessionEvent(session_id=self.session_id,
+                                                                session_player_id=player_id,
+                                                                type=event['type'],
+                                                                period_number=world_state["current_period"],
+                                                                time_remaining=world_state["time_remaining"],
+                                                                data=result))
+
+            await self.send_message(message_to_self=None, message_to_group=result,
+                                message_type=event['type'], send_to_client=False,
+                                send_to_group=True)
+        else:
+            await self.send_message(message_to_self=None, message_to_group=result,
+                                message_type=event['type'], send_to_client=False,
+                                send_to_group=True, target_list=[player_id])
+
+    async def update_consumer_sale(self, event):
+        '''
+        update consumer sale from subject screen
+        '''
+
+        event_data = json.loads(event["group_data"])
+
+        await self.send_message(message_to_self=event_data, message_to_group=None,
+                                message_type=event['type'], send_to_client=True, 
+                                send_to_group=False)
+
+
                                       
     
 

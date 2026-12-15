@@ -3,18 +3,16 @@ from django.db import models
 
 from main.models import ParameterSet
 
-
 class ParameterSetConsumer(models.Model):
-    parameter_set = models.ForeignKey(
-        ParameterSet, on_delete=models.CASCADE, related_name="parameter_set_consumers"
-    )
+    parameter_set = models.ForeignKey(ParameterSet, on_delete=models.CASCADE, related_name="parameter_set_consumers")
+
     value = models.IntegerField(verbose_name="Value (cents)", default=50, validators=[MinValueValidator(0)])
     quantity = models.IntegerField(verbose_name="Quantity", default=1, validators=[MinValueValidator(1)])
-    transfer_length = models.IntegerField(
-        verbose_name="Transfer length (seconds)", default=10, validators=[MinValueValidator(0)]
-    )
+    transfer_length = models.IntegerField(verbose_name="Transfer length (seconds)", default=10, validators=[MinValueValidator(0)])
+
     x = models.IntegerField(verbose_name="Location X", default=100, validators=[MinValueValidator(0)])
     y = models.IntegerField(verbose_name="Location Y", default=100, validators=[MinValueValidator(0)])
+
     timestamp = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 

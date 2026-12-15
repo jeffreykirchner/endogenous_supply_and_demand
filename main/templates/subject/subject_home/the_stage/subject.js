@@ -60,23 +60,30 @@ subject_pointer_click: function subject_pointer_click(event)
 
         let pixi_supplier_container = pixi_suppliers[session_supplier_id].supplier_container;
 
-        // if(app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_pos) < 100)
-        // {            
-        //     app.add_text_emitters("Invalid movement location.", 
-        //                     local_pos.x, 
-        //                     local_pos.y,
-        //                     local_pos.x,
-        //                     local_pos.y-100,
-        //                     0xFFFFFF,
-        //                     28,
-        //                     null);
-        //     return;
-        // }
-        // let supplier_rect = {x:pixi_supplier_container.x - pixi_supplier_container.width/2, 
-        //                      y:pixi_supplier_container.y - pixi_supplier_container.height/2, 
-        //                      width:pixi_supplier_container.width, 
-        //                      height:pixi_supplier_container.height};
         if(app.check_point_in_bounding_box(local_pos, pixi_suppliers[session_supplier_id].bounding_box))
+        {            
+            app.add_text_emitters("Invalid movement location.", 
+                            local_pos.x, 
+                            local_pos.y,
+                            local_pos.x,
+                            local_pos.y-100,
+                            0xFFFFFF,
+                            28,
+                            null);
+            return;
+        }
+    }
+
+    //can't move onto consumers
+    for(const i in app.session.world_state.session_consumers_order)
+    {
+        let session_consumer_id = app.session.world_state.session_consumers_order[i];
+        let session_consumer = app.session.world_state.session_consumers[session_consumer_id.toString()];
+        let parameter_set_consumer = app.session.parameter_set.parameter_set_consumers[session_consumer_id.toString()];
+
+        let pixi_consumer_container = pixi_consumers[session_consumer_id].consumer_container;
+
+        if(app.check_point_in_bounding_box(local_pos, pixi_consumers[session_consumer_id].bounding_box))
         {            
             app.add_text_emitters("Invalid movement location.", 
                             local_pos.x, 
@@ -190,6 +197,21 @@ subject_pointer_right_click: function subject_pointer_right_click(event)
             app.get_distance({x:parameter_set_supplier.x, y:parameter_set_supplier.y}, local_player.current_location) <= app.session.parameter_set.interaction_range+125)
         {
             app.send_supplier_open(session_supplier_id);              
+            break;
+        }
+    }
+
+    //check if click is on a consumer
+    for(const i in app.session.world_state.session_consumers_order)
+    {
+        let session_consumer_id = app.session.world_state.session_consumers_order[i];
+        let session_consumer = app.session.world_state.session_consumers[session_consumer_id.toString()];
+        let parameter_set_consumer = app.session.parameter_set.parameter_set_consumers[session_consumer_id.toString()];
+
+        if(app.get_distance({x:parameter_set_consumer.x, y:parameter_set_consumer.y}, local_pos) < 100 &&
+            app.get_distance({x:parameter_set_consumer.x, y:parameter_set_consumer.y}, local_player.current_location) <= app.session.parameter_set.interaction_range+125)
+        {
+            app.send_consumer_sale(session_consumer_id);              
             break;
         }
     }

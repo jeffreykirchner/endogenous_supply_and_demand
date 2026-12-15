@@ -232,6 +232,7 @@ class TimerMixin():
             session_player_status = {}
             session_supplier_status = {}
             session_player_supplier_transfers = []
+            session_player_consumer_transfers = []
 
             #decrement waiting and interaction time
             for p in self.world_state_local["session_players"]:
@@ -249,22 +250,36 @@ class TimerMixin():
                         tractor_beam_target = session_player["tractor_beam_target"]
 
                         #move good from the supplier to the player
-                        if tractor_beam_target and \
-                           tractor_beam_target["type"] == "supplier":
-                            session_supplier = self.world_state_local["session_suppliers"][str(tractor_beam_target["id"])]
-                            parameter_set_supplier = self.parameter_set_local["parameter_set_suppliers"][str(tractor_beam_target["id"])]
+                        if tractor_beam_target:
+                            if tractor_beam_target["type"] == "supplier":
+                                session_supplier = self.world_state_local["session_suppliers"][str(tractor_beam_target["id"])]
+                                parameter_set_supplier = self.parameter_set_local["parameter_set_suppliers"][str(tractor_beam_target["id"])]
 
-                            session_supplier["current_working_player"] = None
-                            session_supplier["status"] = "open"
+                                session_supplier["current_working_player"] = None
+                                session_supplier["status"] = "open"
 
-                            session_player["inventory"] += 1
-                            session_player["earnings"] -= parameter_set_supplier["cost"]
-                            session_player["good_id"].append(tractor_beam_target["id"])
+                                session_player["inventory"] += 1
+                                session_player["earnings"] -= parameter_set_supplier["cost"]
+                                session_player["good_id"].append(tractor_beam_target["id"])
 
-                            session_player_supplier_transfers.append({"session_player_id": p,
-                                                                      "session_player": session_player,
-                                                                      "session_supplier_id": tractor_beam_target["id"],
-                                                                      "session_supplier": session_supplier})
+                                session_player_supplier_transfers.append({"session_player_id": p,
+                                                                          "session_player": session_player,
+                                                                          "session_supplier_id": tractor_beam_target["id"],
+                                                                          "session_supplier": session_supplier})
+                            elif tractor_beam_target["type"] == "consumer":
+                                session_consumer = self.world_state_local["session_consumers"][str(tractor_beam_target["id"])]
+                                parameter_set_consumer = self.parameter_set_local["parameter_set_consumers"][str(tractor_beam_target["id"])]
+
+                                session_consumer["status"] = "bought"
+
+                                session_player["inventory"] -= 1
+                                session_player["earnings"] += parameter_set_consumer["value"]
+                                
+                                session_player_consumer_transfers.append({"session_player_id": p,
+                                                                          "session_player": session_player,
+                                                                          "session_consumer_id": tractor_beam_target["id"],
+                                                                          "session_consumer": session_consumer})
+                         
                 
                 if session_player["interaction"] == 0:
                     session_player["frozen"] = False
@@ -289,6 +304,7 @@ class TimerMixin():
             result["session_player_status"] = session_player_status
             result["session_supplier_status"] = session_supplier_status
             result["session_player_supplier_transfers"] = session_player_supplier_transfers
+            result["session_player_consumer_transfers"] = session_player_consumer_transfers
 
             self.session_events.append(SessionEvent(session_id=self.session_id, 
                                                     type="time",
