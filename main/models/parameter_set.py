@@ -44,7 +44,8 @@ class ParameterSet(models.Model):
 
     world_width = models.IntegerField(verbose_name='Width of world in pixels', default=10000)                 #world width in pixels
     world_height = models.IntegerField(verbose_name='Height of world in pixels', default=10000)               #world height in pixels
-    max_travel_distance = models.IntegerField(verbose_name='Max Travel Distance', default=2000)
+    max_travel_distance = models.IntegerField(verbose_name='Max Travel Distance (pixels)', default=2000)               #the distance in pixels that a subject can travel which holding inventory
+    max_travel_value = models.IntegerField(verbose_name='Max Travel Value (¢)', default=100)                #if the subject travels no distance while holding inventory, this how much value in cents they receive at the end of the period for not traveling. Scales down the more they travel while holding inventory.
 
     interaction_length = models.IntegerField(verbose_name='Interaction Length', default=10)                   #interaction length in seconds
     cool_down_length = models.IntegerField(verbose_name='Cool Down Length', default=10)                       #cool down length in seconds
@@ -129,6 +130,7 @@ class ParameterSet(models.Model):
             self.world_width = new_ps.get("world_width", 1000)
             self.world_height = new_ps.get("world_height", 1000)
             self.max_travel_distance = new_ps.get("max_travel_distance", 2000)
+            self.max_travel_value = new_ps.get("max_travel_value", 0)
 
             self.interaction_length = new_ps.get("interaction_length", 10)
             self.cool_down_length = new_ps.get("cool_down_length", 10)
@@ -312,6 +314,7 @@ class ParameterSet(models.Model):
         self.json_for_session["world_width"] = self.world_width
         self.json_for_session["world_height"] = self.world_height
         self.json_for_session["max_travel_distance"] = self.max_travel_distance
+        self.json_for_session["max_travel_value"] = self.max_travel_value
 
         self.json_for_session["interaction_length"] = self.interaction_length
         self.json_for_session["cool_down_length"] = self.cool_down_length

@@ -153,9 +153,15 @@ class ParameterSetForm(forms.ModelForm):
                                                                       "step":"1",
                                                                       "min":"1000"}))
 
-    max_travel_distance = forms.IntegerField(label='Max Travel Distance',
+    max_travel_distance = forms.IntegerField(label='Max Travel Distance (pixels)',
                                             widget=forms.NumberInput(attrs={"v-model": "parameter_set.max_travel_distance",
                                                                             "step": "1"}))
+    
+    max_travel_value = forms.IntegerField(label='Max Travel Value (¢)',
+                                          min_value=0,
+                                          widget=forms.NumberInput(attrs={"v-model": "parameter_set.max_travel_value",
+                                                                         "step": "1",
+                                                                         "min": "0"}))
                                                                 
 
     test_mode = forms.ChoiceField(label='Test Mode',
@@ -169,7 +175,7 @@ class ParameterSetForm(forms.ModelForm):
                  'survey_required', 'survey_link', 'prolific_mode', 'prolific_completion_link', 'reconnection_limit',
                  'token_cents_value', 'starting_cash', 'interaction_range',
                  'avatar_scale', 'avatar_bound_box_percent', 'avatar_move_speed', 'avatar_animation_speed',
-                 'world_width', 'world_height', 'max_travel_distance', 'test_mode']
+                 'world_width', 'world_height', 'max_travel_distance', 'max_travel_value', 'test_mode']
 
     def clean_survey_link(self):
         
