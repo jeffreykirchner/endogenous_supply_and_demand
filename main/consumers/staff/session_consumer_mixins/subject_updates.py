@@ -833,6 +833,28 @@ class SubjectUpdatesMixin():
                                 message_type=event['type'], send_to_client=True, 
                                 send_to_group=False)
 
+    async def distance_traveled(self, event):
+        '''
+        a subject sends distance traveled from subject screen
+        '''
+        if self.controlling_channel != self.channel_name:
+            return
+        
+        logger = logging.getLogger(__name__)
+        
+        try:
+            player_id = self.session_players_local[event["player_key"]]["id"]
+            distance_traveled = event["message_text"]["distance_traveled"]
+        except:
+            logger.warning(f"distance_traveled: invalid data, {event['message_text']}")
+            return
+
+        session_player = self.world_state_local['session_players'][str(player_id)]
+        session_player['distance_traveled'] = distance_traveled
+
+        await self.store_world_state()
+
+
 
                                       
     

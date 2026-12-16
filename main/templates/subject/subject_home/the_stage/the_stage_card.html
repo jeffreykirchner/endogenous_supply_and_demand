@@ -43,7 +43,13 @@
         
         <!-- the pixi stage -->
         <div class="row">
-            <div class="col">           
+            <div class="col">    
+                       
+                <div id="distance_overlay" 
+                    v-if="is_subject">
+                    {%include "subject/subject_home/the_stage/distance_overlay.html"%}
+                </div>
+
                 <canvas class="field" 
                         key="sd_graph" 
                         id="sd_graph_id" 

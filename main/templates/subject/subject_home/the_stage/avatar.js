@@ -801,6 +801,12 @@ move_player: function move_player(delta)
 {
     if(!app.session.started) return;
 
+    let local_player = app.session.world_state.session_players[app.session_player.id];
+
+    //create a copy of the local player's start location to check if they have moved
+    let local_player_start_location = { x: local_player.current_location.x,
+                                        y: local_player.current_location.y};
+
     //move players
     for(let i in app.session.world_state.session_players){
 
@@ -861,6 +867,19 @@ move_player: function move_player(delta)
             status_label.visible = false;
         }
 
+    }
+
+    let local_player_end_location = { x: local_player.current_location.x,
+                                      y: local_player.current_location.y };
+
+    //if the local player has moved add distance traveled to local player state and avatar has inventory and is not in the interaction zone
+    if((local_player_start_location.x != local_player_end_location.x ||
+       local_player_start_location.y != local_player_end_location.y) &&
+       local_player.inventory > 0 &&
+       !app.check_in_interaction_zone(local_player.current_location))
+    {
+        let distance_traveled = app.get_distance(local_player_start_location, local_player_end_location);
+        app.session.world_state.session_players[app.session_player.id].distance_traveled += distance_traveled;
     }
 
     //find nearest players

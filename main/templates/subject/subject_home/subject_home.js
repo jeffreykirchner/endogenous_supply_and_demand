@@ -427,6 +427,7 @@ let app = Vue.createApp({
                 app.update_subject_status_overlay();
             });
 
+            let local_player = app.session.world_state.session_players[app.session_player.id];
 
             //period has changed
             if(message_data.period_is_over)
@@ -476,6 +477,8 @@ let app = Vue.createApp({
                                     app.session.world_state.current_period,
                                     app.session.parameter_set.period_length);
                 }
+
+                local_player.distance_traveled = 0;
             }
 
             //update player states
@@ -543,9 +546,8 @@ let app = Vue.createApp({
                     app.notices_seen.push(notice.id);
                 }
             }
-
+           
             //if iteraction for local player is over, close interaction modal
-            let local_player = app.session.world_state.session_players[app.session_player.id];
             if(local_player.interaction == 0 && app.interaction_start_modal_open)
             {
                 app.interaction_start_modal.hide();
@@ -560,6 +562,11 @@ let app = Vue.createApp({
 
             //update help doc buttons
             app.clock_tick_help_doc_buttons();
+
+            //send distance traveled to server
+            app.send_message("distance_traveled", 
+                            {"distance_traveled" : local_player.distance_traveled},
+                             "group"); 
         },
 
         /**
@@ -662,6 +669,7 @@ let app = Vue.createApp({
         {%include "subject/subject_home/the_stage/help_doc_buttons.js"%}
         {%include "subject/subject_home/the_stage/suppliers.js"%}
         {%include "subject/subject_home/the_stage/consumers.js"%}
+        {%include "subject/subject_home/the_stage/distance.js"%}
 
         /** clear form error messages
         */

@@ -197,6 +197,7 @@ class Session(models.Model):
             v['frozen'] = False
             v['cool_down'] = 0
             v['interaction'] = 0
+            v['distance_traveled'] = 0
             v['earnings'] = self.parameter_set.starting_cash
             v["inventory"] = 0
             v['parameter_set_player_id'] = i['parameter_set_player__id']
