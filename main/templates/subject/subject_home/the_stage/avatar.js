@@ -801,21 +801,46 @@ move_player: function move_player(delta)
 {
     if(!app.session.started) return;
 
-    let local_player = app.session.world_state.session_players[app.session_player.id];
+    let local_player = null;
+    let local_player_start_location = null;
 
-    //create a copy of the local player's start location to check if they have moved
-    let local_player_start_location = { x: local_player.current_location.x,
+    if(app.is_subject)
+    {
+        local_player = app.session.world_state.session_players[app.session_player.id];
+
+        //create a copy of the local player's start location to check if they have moved
+        local_player_start_location = { x: local_player.current_location.x,
                                         y: local_player.current_location.y};
+    }
 
     //move players
     for(let i in app.session.world_state.session_players){
-
         let obj = app.session.world_state.session_players[i];
-
-        let avatar_container = pixi_avatars[i].avatar_container;
         let gear_sprite = pixi_avatars[i].gear_sprite;
         let status_label = pixi_avatars[i].status_label;
 
+        //check if player has has inventory, no distance remaining and is out of distance.
+        if(app.is_subject &&
+           local_player.inventory > 0 && 
+           local_player.distance_traveled >= app.session.parameter_set.max_travel_distance && 
+           !app.check_in_interaction_zone(local_player.current_location))
+        {
+
+            if(obj.target_location.x !=  obj.current_location.x ||
+            obj.target_location.y !=  obj.current_location.y )
+            {
+                obj.target_location.x = obj.current_location.x;
+                obj.target_location.y = obj.current_location.y;
+                app.target_location_update();
+                gear_sprite.stop();
+                status_label.text = "No fuel, disabled until next period.";
+                status_label.visible = true;
+            }
+            continue;
+        }
+
+        let avatar_container = pixi_avatars[i].avatar_container;        
+        
         if(obj.target_location.x !=  obj.current_location.x ||
             obj.target_location.y !=  obj.current_location.y )
         {           
@@ -869,17 +894,20 @@ move_player: function move_player(delta)
 
     }
 
-    let local_player_end_location = { x: local_player.current_location.x,
-                                      y: local_player.current_location.y };
-
-    //if the local player has moved add distance traveled to local player state and avatar has inventory and is not in the interaction zone
-    if((local_player_start_location.x != local_player_end_location.x ||
-       local_player_start_location.y != local_player_end_location.y) &&
-       local_player.inventory > 0 &&
-       !app.check_in_interaction_zone(local_player.current_location))
+    if(app.is_subject)
     {
-        let distance_traveled = app.get_distance(local_player_start_location, local_player_end_location);
-        app.session.world_state.session_players[app.session_player.id].distance_traveled += distance_traveled;
+        let local_player_end_location = { x: local_player.current_location.x,
+                                        y: local_player.current_location.y };
+
+        //if the local player has moved add distance traveled to local player state and avatar has inventory and is not in the interaction zone
+        if((local_player_start_location.x != local_player_end_location.x ||
+        local_player_start_location.y != local_player_end_location.y) &&
+        local_player.inventory > 0 &&
+        !app.check_in_interaction_zone(local_player.current_location))
+        {
+            let new_distance_traveled = app.get_distance(local_player_start_location, local_player_end_location);
+            local_player.distance_traveled += new_distance_traveled;
+        }
     }
 
     //find nearest players

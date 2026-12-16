@@ -25,9 +25,26 @@ subject_pointer_click: function subject_pointer_click(event)
         return;
     }
 
+    //can't move while frozen
     if(local_player.frozen)
     {
         app.add_text_emitters("No movement while interacting.", 
+                        local_player.current_location.x, 
+                        local_player.current_location.y,
+                        local_player.current_location.x,
+                        local_player.current_location.y-100,
+                        0xFFFFFF,
+                        28,
+                        null);
+        return;
+    }
+
+    //can't move while out of distance, have inventory, and not in interaction zone
+    if(local_player.inventory > 0 &&
+       local_player.distance_traveled >= app.session.parameter_set.max_travel_distance &&
+       !app.check_in_interaction_zone(local_player.current_location))
+    {
+        app.add_text_emitters("You are out of fuel and not in the interaction zone.", 
                         local_player.current_location.x, 
                         local_player.current_location.y,
                         local_player.current_location.x,

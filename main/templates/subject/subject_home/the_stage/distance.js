@@ -22,6 +22,8 @@ get_distance_percent : function get_distance_percent()
     let local_player = app.session.world_state.session_players[app.session_player.id];
     let distance_percent = ((app.session.parameter_set.max_travel_distance-local_player.distance_traveled) / app.session.parameter_set.max_travel_distance) * 100;
     
+    if(distance_percent < 0) distance_percent = 0;
+
     //round to 1 decimal place
     return Math.round(distance_percent * 10) / 10
 },
